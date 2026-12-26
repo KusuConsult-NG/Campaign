@@ -28,7 +28,7 @@ import {
 import { IMPORT_BATCH_LIMIT, outreachAutoDialEnabled, retryAfterMs, OutreachDispatcherService } from './outreach-dispatcher.service';
 import { DEFAULT_OUTREACH_TALKING_POINTS, OUTREACH_LANGUAGE_QUESTION, sanitizeScriptConfig } from './outreach-script';
 
-@Controller('outreach')
+@Controller('api/outreach')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class OutreachController {
   constructor(private readonly dispatcher: OutreachDispatcherService) {}
