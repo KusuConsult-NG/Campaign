@@ -1,0 +1,239 @@
+{
+  "state": "Plateau State",
+  "governor": "Barr. Caleb Manasseh Mutfwang",
+  "supervisingMinistry": "Ministry of Budget and Economic Planning (MoBEP)",
+  "commissioner": "Hon. Ishaku Maren Yobo",
+  "currency": "NGN (₦)",
+  "fiscalYears": [
+    {
+      "year": 2024,
+      "title": "Budget of New Beginnings",
+      "status": "Approved Appropriation Law",
+      "legalBasis": "Plateau State Appropriation Law 2024 signed by Governor Caleb Mutfwang",
+      "totalBudget": 314855148553,
+      "totalBudgetFormatted": "₦314,855,148,553.00 (₦314.86 billion)",
+      "recurrentExpenditure": {
+        "amount": 162325733561,
+        "amountFormatted": "₦162,325,733,561.00 (₦162.33 billion)",
+        "percentage": 51.56
+      },
+      "capitalExpenditure": {
+        "amount": 152529414992,
+        "amountFormatted": "₦152,529,414,992.00 (₦152.53 billion)",
+        "percentage": 48.44
+      },
+      "revenueProjections": {
+        "internallyGeneratedRevenue": {
+          "amount": 38890874931,
+          "amountFormatted": "₦38,890,874,931.00 (₦38.89 billion)"
+        },
+        "statutoryAllocation": {
+          "amount": 151424566079,
+          "amountFormatted": "₦151,424,566,079.00 (₦151.42 billion)"
+        },
+        "aidsAndGrants": {
+          "amount": 26354460817,
+          "amountFormatted": "₦26,354,460,817.00 (₦26.35 billion)"
+        },
+        "capitalDevelopmentFund": {
+          "amount": 98175246726,
+          "amountFormatted": "₦98,175,246,726.00 (₦98.18 billion)"
+        }
+      },
+      "keySectorAllocations": [],
+      "source": "https://www.plateaustate.gov.ng/uploads/2025_BUDGET_SPEECH.pdf (the Governor's 2025 budget speech, 2024 review); https://gazettengr.com/plateau-gov-signs-n314-8-billion-budget-into-law/"
+    },
+    {
+      "year": 2025,
+      "title": "Budget of Consolidation and Sustainability",
+      "status": "Approved Appropriation Law",
+      "legalBasis": "Plateau State Appropriation Law 2025, passed by the Plateau State House of Assembly (initially proposed at ₦471,134,093,541.00)",
+      "totalBudget": 499450000000,
+      "totalBudgetFormatted": "₦499.45 billion",
+      "proposedBudget": 471134093541,
+      "proposedBudgetFormatted": "₦471,134,093,541.00 (₦471.13 billion)",
+      "revisedBudget": 609170000000,
+      "revisedBudgetFormatted": "₦609.17 billion (after the ₦109.7 billion supplementary budget of September 2025)",
+      "yearOnYearGrowth": "about +58.6% over the 2024 approved budget of ₦314.86 billion",
+      "note": "The breakdown below is the Governor's proposal of November 2024. How the approved total was divided is not published in these records.",
+      "proposal": {
+        "recurrentExpenditure": {
+          "amount": 201522433264,
+          "amountFormatted": "₦201,522,433,264.00 (₦201.52 billion)"
+        },
+        "capitalExpenditure": {
+          "amount": 269611660277,
+          "amountFormatted": "₦269,611,660,277.00 (₦269.61 billion)"
+        },
+        "personnelCost": {
+          "amount": 60266835115,
+          "amountFormatted": "₦60,266,835,115.00 (₦60.27 billion)"
+        },
+        "otherRecurrentCost": {
+          "amount": 141255598149,
+          "amountFormatted": "₦141,255,598,149.00 (₦141.26 billion)"
+        },
+        "revenue": {
+          "internallyGeneratedRevenue": {
+            "amount": 50422995585,
+            "amountFormatted": "₦50,422,995,585.00 (₦50.42 billion)"
+          },
+          "statutoryAllocation": {
+            "amount": 190206558782,
+            "amountFormatted": "₦190,206,558,782.00 (₦190.21 billion)"
+          },
+          "aidsAndGrants": {
+            "amount": 56078994976,
+            "amountFormatted": "₦56,078,994,976.00 (₦56.08 billion)"
+          }
+        },
+        "sectors": [
+          {
+            "sector": "Education",
+            "allocation": 52477410000,
+            "allocationFormatted": "₦52.48 billion"
+          },
+          {
+            "sector": "Water, Sanitation and Energy",
+            "allocation": 43682736000,
+            "allocationFormatted": "₦43.68 billion"
+          },
+          {
+            "sector": "Health",
+            "allocation": 30753327000,
+            "allocationFormatted": "₦30.75 billion"
+          },
+          {
+            "sector": "Environment and Mineral Development",
+            "allocation": 30058508000,
+            "allocationFormatted": "₦30.06 billion"
+          },
+          {
+            "sector": "Land, Housing and Urban Development",
+            "allocation": 25849112000,
+            "allocationFormatted": "₦25.85 billion"
+          },
+          {
+            "sector": "Works and Transport",
+            "allocation": 24275462000,
+            "allocationFormatted": "₦24.28 billion"
+          },
+          {
+            "sector": "Agriculture",
+            "allocation": 19421398000,
+            "allocationFormatted": "₦19.42 billion"
+          },
+          {
+            "sector": "Youth and Sports Development",
+            "allocation": 4181772000,
+            "allocationFormatted": "₦4.18 billion"
+          },
+          {
+            "sector": "Information and Communication",
+            "allocation": 2380944000,
+            "allocationFormatted": "₦2.38 billion"
+          },
+          {
+            "sector": "Tourism, Culture and Hospitality",
+            "allocation": 2138808000,
+            "allocationFormatted": "₦2.14 billion"
+          },
+          {
+            "sector": "Women, Youths and Sports",
+            "allocation": 1733325000,
+            "allocationFormatted": "₦1.73 billion"
+          },
+          {
+            "sector": "Commerce and Industries",
+            "allocation": 1729945000,
+            "allocationFormatted": "₦1.73 billion"
+          },
+          {
+            "sector": "Science and Technology",
+            "allocation": 1562869000,
+            "allocationFormatted": "₦1.56 billion"
+          }
+        ]
+      },
+      "source": "Approved and revised totals: the Governor's remarks to the House of Assembly, November 2025 (https://blueprint.ng/mutfwang-presents-n914-86bn-2026-budget-to-plateau-assembly/, https://dailytrust.com/mutfwang-presents-n914bn-2026-budget-to-plateau-assembly/). Press reports of December 2024 gave ₦529.4 billion as passed; the Governor's later figure is used. Proposal: https://www.plateaustate.gov.ng/uploads/2025_BUDGET_SPEECH.pdf"
+    },
+    {
+      "year": 2026,
+      "title": "Budget of Consolidation and Sustainability II",
+      "status": "Approved Appropriation Law",
+      "legalBasis": "Plateau State Appropriation Law 2026 passed by Plateau State House of Assembly and assented by Governor Caleb Mutfwang (initially proposed at ₦914,863,422,871.00)",
+      "totalBudget": 817509689432,
+      "totalBudgetFormatted": "₦817,509,689,432.00 (₦817.51 billion)",
+      "proposedBudget": 914863422871,
+      "proposedBudgetFormatted": "₦914,863,422,871.00 (₦914.86 billion)",
+      "yearOnYearGrowth": "about +34.2% over the revised 2025 budget of ₦609.17 billion (after the ₦109.7 billion supplementary budget of September 2025)",
+      "recurrentExpenditure": {
+        "amount": 316420000000,
+        "amountFormatted": "₦316,420,000,000.00 (₦316.42 billion)",
+        "percentage": 38.7
+      },
+      "capitalExpenditure": {
+        "amount": 501090000000,
+        "amountFormatted": "₦501,090,000,000.00 (₦501.09 billion)",
+        "percentage": 61.3,
+        "focus": "Infrastructure expansion, water, sanitation and energy, works and transport, education, health, and agriculture"
+      },
+      "keySectorAllocations": [
+        {
+          "sector": "Economic Sector",
+          "allocation": 376910000000,
+          "allocationFormatted": "₦376.91 billion",
+          "percentageOfBudget": 46.1
+        },
+        {
+          "sector": "Social Sector",
+          "allocation": 215850000000,
+          "allocationFormatted": "₦215.85 billion",
+          "percentageOfBudget": 26.4
+        },
+        {
+          "sector": "Administrative Sector",
+          "allocation": 201070000000,
+          "allocationFormatted": "₦201.07 billion",
+          "percentageOfBudget": 24.6
+        },
+        {
+          "sector": "Law and Justice",
+          "allocation": 23680000000,
+          "allocationFormatted": "₦23.68 billion",
+          "percentageOfBudget": 2.9
+        }
+      ],
+      "source": "https://www.thisdaylive.com/2026/02/07/plateau-releases-n817-5bn-2026-budget-prioritises-infrastructure-human-capital"
+    },
+    {
+      "year": 2027,
+      "title": "2027 Appropriation Bill",
+      "status": "Passed by the House of Assembly; the Governor's signature is not confirmed",
+      "proposedBudget": 708635230928,
+      "proposedBudgetFormatted": "₦708,635,230,928.00 (₦708.64 billion)",
+      "proposedOn": "2026-12-01",
+      "passedBudget": 756671391910,
+      "passedBudgetFormatted": "₦756,671,391,910.00 (₦756.67 billion)",
+      "passedReportedOn": "2026-12-18",
+      "proposalBreakdown": {
+        "capitalExpenditure": "₦380.04 billion (53.63%)",
+        "recurrentExpenditure": "₦328.59 billion (46.37%)",
+        "federalAllocation": "₦346.73 billion",
+        "capitalDevelopmentFund": "₦201.99 billion",
+        "internallyGeneratedRevenue": "₦91.63 billion",
+        "grantsAndAids": "₦68.28 billion"
+      },
+      "sources": [
+        "https://www.thisdaylive.com/2026/12/02/mutfwang-presents-n708-6bn-2027-appropriation-bill-allocates-n380bn-to-capital-projects/",
+        "https://blueprint.ng/plateau-assembly-passes-n756-67bn-2027-appropriation-bill/"
+      ],
+      "source": "https://www.thisdaylive.com/2026/12/02/mutfwang-presents-n708-6bn-2027-appropriation-bill-allocates-n380bn-to-capital-projects/"
+    }
+  ],
+  "budgetPrinciples": {
+    "allocationVsExpenditure": "An approved budget allocation is an authorized expenditure ceiling, not proof of release or disbursement. Physical progress is tracked separately from financial appropriation.",
+    "capitalVsRecurrent": "Capital expenditure creates long-term public assets (roads, buildings, machinery). Recurrent covers operational costs (personnel salaries and administrative overheads).",
+    "verificationSource": "Official gazettes, Plateau State Appropriation Laws, Ministry of Budget and Economic Planning publications (plateaustate.gov.ng)."
+  }
+}
