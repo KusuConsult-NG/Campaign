@@ -3,6 +3,7 @@
  * information is not available and calls again within the next 48 hours. Real citizens' phones ring, so: a finished call
  * is never rung again as "outcome unknown", old bookings are never swept up, and a trial can be limited to one number.
  */
+import { oneSweepAtATime } from './support/one-sweep-at-a-time';
 import { randomBytes } from 'crypto';
 import { prisma, callbackDueAt, WITHIN_48_HOURS, NO_TIME_PROMISED } from '@ace/database';
 import { autoDialMode, CallbackDispatcherService } from '../src/telephony/callback-dispatcher.service';
@@ -13,6 +14,8 @@ jest.setTimeout(60_000);
 const H = 3_600_000;
 const always = { openHour: 0, closeHour: 24, days: [0, 1, 2, 3, 4, 5, 6] };
 const office = { openHour: 8, closeHour: 18, days: [0, 1, 2, 3, 4, 5, 6] };
+
+oneSweepAtATime();
 
 describe('when a call falls due', () => {
   it('no time asked for: inside contact hours and within 48 hours, with room to try again', () => {

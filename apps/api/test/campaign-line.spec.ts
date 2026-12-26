@@ -221,7 +221,7 @@ describe('the campaign incoming line', () => {
       await prisma.callLog.create({ data: { organizationId: tenant.orgId, callSid: `in-${phoneNumber}`, fromNumber: phoneNumber, toNumber: '+2347000000001', direction: 'INBOUND', status: 'COMPLETED' } as any });
     }
     return prisma.callbackRequest.create({
-      data: { organizationId: tenant.orgId, contactId: contact.id, phoneNumber, reason: opts.reason ?? 'Asked about student loans', promisedText: WITHIN_48_HOURS, dueAt: new Date(Date.now() - 1000) },
+      data: { organizationId: tenant.orgId, contactId: contact.id, phoneNumber, reason: opts.reason ?? 'Asked about student loans', promisedText: WITHIN_48_HOURS, dueAt: new Date(Date.now() + 30 * 24 * 3_600_000) },
     });
   }
   const line = () =>

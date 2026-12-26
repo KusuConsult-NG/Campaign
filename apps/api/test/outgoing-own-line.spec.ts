@@ -5,6 +5,7 @@
  * same VoiceSession as a caller. The real app, database and AudioSocket
  * listener; only speech recognition, the model and synthesis are stand-ins.
  */
+import { oneSweepAtATime } from './support/one-sweep-at-a-time';
 import * as fs from 'fs';
 import * as net from 'net';
 import * as os from 'os';
@@ -137,6 +138,8 @@ const booking = () =>
   prisma.callbackRequest.create({
     data: { organizationId: tenant.orgId, contactId, phoneNumber: CITIZEN, reason: 'the broken borehole', promisedText: 'x', dueAt: new Date(Date.now() - 60_000) },
   });
+
+oneSweepAtATime();
 
 describe('outgoing calls on our own line', () => {
   it('hands the call to the phone bridge, once, and never asks ElevenLabs', async () => {

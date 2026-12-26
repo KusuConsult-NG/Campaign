@@ -4,6 +4,7 @@
  * Pinned: the time is the one they chose, or it is refused with the reason, never quietly moved; one person never holds
  * two open bookings; and the answer says whether the assistant will ring or a member of staff must.
  */
+import { oneSweepAtATime } from './support/one-sweep-at-a-time';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { prisma } from '@ace/database';
@@ -17,6 +18,8 @@ const noon = (days: number) => {
   const d = new Date(Date.now() + 3_600_000 + days * 86_400_000);
   return new Date(`${d.toISOString().slice(0, 10)}T12:00:00+01:00`);
 };
+
+oneSweepAtATime();
 
 describe('a callback booked by staff', () => {
   let app: INestApplication;

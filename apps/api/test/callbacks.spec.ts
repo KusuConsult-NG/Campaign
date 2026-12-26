@@ -13,6 +13,7 @@
  * dials. "Marked COMPLETED but never rang" is the callback-shaped version of
  * the scheduling screen that said "Booking cancelled." and made no request.
  */
+import { oneSweepAtATime } from './support/one-sweep-at-a-time';
 import { randomBytes } from 'crypto';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
@@ -22,6 +23,8 @@ import { AppModule } from '../src/app.module';
 import { CallbackDispatcherService } from '../src/telephony/callback-dispatcher.service';
 import { spokenReference } from '../src/agent-tools/spoken-replies';
 import { createTenant, dropTenant, TestTenant } from './support/tenant';
+
+oneSweepAtATime();
 
 describe('Callback queue', () => {
   let app: INestApplication;

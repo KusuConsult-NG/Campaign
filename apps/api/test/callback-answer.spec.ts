@@ -3,6 +3,7 @@
  * the call back, without staff having to copy it on to the booking. Still missing at the promised time: an apology, and
  * a request for another 48 hours.
  */
+import { oneSweepAtATime } from './support/one-sweep-at-a-time';
 import { randomBytes } from 'crypto';
 import { prisma, WITHIN_48_HOURS } from '@ace/database';
 import { CallbackDispatcherService } from '../src/telephony/callback-dispatcher.service';
@@ -11,6 +12,8 @@ import { findCallbackAnswer, type CallbackAnswer } from '../src/telephony/callba
 
 jest.setTimeout(60_000);
 const RECORD = 'The records state 55 new secondary schools: 35 junior and 20 senior. 1,500 basic-school teachers were recruited.';
+
+oneSweepAtATime();
 
 describe('looking the question up before ringing', () => {
   const REASON = 'Caller accepted a callback for the exact number of new secondary schools built and the 2026 PAYE collections.';
@@ -112,7 +115,9 @@ describe('the call back', () => {
       { initiateOutboundCall: async (_o: string, to: string, _p: any, _c: any, ctx: any) => (rang.push({ to, said: ctx.firstMessage }), { callId: `sip-${to}` }) } as any,
       { emitAsync: () => undefined } as any,
     );
-    d.lookUp = async (_org, reason) => {
+    d.lookUp = async (forOrg, reason) => {
+      // A sweep covers every agency, and other spec files share this database: only this file's own bookings count.
+      if (forOrg !== org) return null;
       looked.push(reason);
       if (found instanceof Error) throw found;
       return found;
