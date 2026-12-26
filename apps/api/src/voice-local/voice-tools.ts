@@ -154,6 +154,12 @@ export function localToolDefinitions(opts: { contactCentre?: boolean } = {}): Op
   return [...defs, SET_CALL_LANGUAGE_TOOL, END_CALL_TOOL];
 }
 
+/** The campaign's incoming line (campaign-line.ts): a call back, the language, an opt-out and hanging up. No State records, reports or caller profile. */
+export function campaignLineTools(opts: { canOptOut?: boolean } = {}): OpenAiTool[] {
+  const callback = localToolDefinitions().filter((t) => t.function.name === 'request-callback');
+  return [...callback, SET_CALL_LANGUAGE_TOOL, ...(opts.canOptOut ? [RECORD_OPT_OUT_TOOL] : []), END_CALL_TOOL];
+}
+
 /** Which catalog parameters are bound, and to what — read from the catalog, never restated. */
 export function boundParameters(): Record<string, Record<string, string>> {
   const catalog = agentToolCatalog({ baseUrl: 'http://local.invalid', authorization: 'local' });

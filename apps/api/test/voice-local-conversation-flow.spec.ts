@@ -52,11 +52,10 @@ import {
 // These tests cover the thank-you filler's behaviour when it is on; it is off by default since 19 Dec 2026
 // (thanksFillerOn). The default is tested in voice-local.spec.ts.
 process.env.LOCAL_VOICE_THANKS_FILLER = 'on';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const state = require('../../../scripts/update-state-info-center.js');
+import * as state from './support/contact-centre-script';
 
 const plateau = {
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plateau-state',
   timezone: 'Africa/Lagos',
   welcomeMessage: state.STATE_WELCOME_MESSAGE,

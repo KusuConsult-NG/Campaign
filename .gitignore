@@ -76,3 +76,5 @@ deploy/single-server/bridge/sounds/queue-*.wav
 # Deploy: container logs saved before each deploy, and the read-only CI token
 deploy/single-server/logs/
 deploy/single-server/.deploy-github-token
+
+.jest-cache/

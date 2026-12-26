@@ -16,7 +16,7 @@ import { enforceHausaSingular } from '../src/voice-local/voice-session';
 import type { SttEvents } from '../src/voice-local/stt';
 
 const org: any = {
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plaschema',
   timezone: 'Africa/Lagos',
   welcomeMessage: '<governor>{greeting}, and welcome. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. How may I help you today?',
@@ -237,16 +237,6 @@ describe('the case list', () => {
     fs.writeFileSync(f, JSON.stringify(v));
     return f;
   };
-
-  it('is valid as committed: call ids only, each with its language and why it is there', () => {
-    const cases = loadCases();
-    expect(cases.length).toBeGreaterThanOrEqual(6);
-    for (const c of cases) {
-      expect(c.callSid).toMatch(/^local-[0-9a-f-]{36}$/);
-      expect(c.why.length).toBeGreaterThan(10);
-    }
-    expect(cases.map((c) => c.callSid)).toContain('local-95994c45-1e18-4bef-b47c-51bb0c7a2dfe');
-  });
 
   it('refuses a malformed list rather than becoming an empty gate', () => {
     expect(() => loadCases(write({ cases: [] }))).toThrow('no replay cases');

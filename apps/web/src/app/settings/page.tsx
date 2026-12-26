@@ -481,7 +481,7 @@ function GeneralTab({ org, authHeaders, showToast, onSaved }: any) {
             value={privacyNotice}
             onChange={e => setPrivacyNotice(e.target.value)}
             className={inputCls}
-            placeholder="This service is run by the Plateau State Government. We keep what you tell us to answer you and follow up. Reply PRIVACY to learn more."
+            placeholder="This service is run by [your organisation]. We keep what you tell us to answer you and follow up. Reply PRIVACY to learn more."
           />
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
             Sent once to each citizen before their first answer on WhatsApp, and recorded with the date and exact wording.

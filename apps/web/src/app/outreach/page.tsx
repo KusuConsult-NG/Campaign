@@ -37,7 +37,6 @@ interface OutreachCampaign {
   shuffleOrder: boolean;
   scriptConfig?: {
     agentName?: string;
-    campaignLabel?: string;
     talkingPoints?: TalkingPoint[];
   };
   createdAt: string;

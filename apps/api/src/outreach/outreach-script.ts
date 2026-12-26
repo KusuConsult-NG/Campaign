@@ -10,9 +10,38 @@ export interface OutreachTalkingPoint {
 
 export interface OutreachScriptConfig {
   agentName?: string;
-  campaignLabel?: string;
-  customOpening?: string;
   talkingPoints?: OutreachTalkingPoint[];
+}
+
+/**
+ * LOCKED DISCLOSURE. Every outreach call opens by saying it is an AI and who it is for.
+ * No campaign setting can replace, shorten or reword it: the only input is the registered
+ * campaign name, set on the server. Without one there is no opening, so no call is placed.
+ */
+export function outreachCampaignName(): string {
+  const name = process.env.OUTREACH_CAMPAIGN_NAME?.replace(/\s+/g, ' ').trim();
+  if (!name) {
+    throw new Error('OUTREACH_CAMPAIGN_NAME is not set: a call may not be placed without naming the campaign behind it.');
+  }
+  return name;
+}
+
+export function outreachDisclosure(agentName: string): string {
+  return (
+    `My name is ${agentName}. I am an AI assistant, not a human being, calling for ${outreachCampaignName()}, ` +
+    `which supports the re-election of President Bola Tinubu. You can say stop at any time and we will not call you again.`
+  );
+}
+
+/** What a saved script may hold: anything else, including an old customOpening or campaignLabel, is dropped. */
+export function sanitizeScriptConfig(raw: unknown): OutreachScriptConfig {
+  const c = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  // Letters only: a "name" cannot smuggle in a sentence that contradicts the disclosure.
+  const agentName = typeof c.agentName === 'string' && /^\p{L}[\p{L}\p{M}'’-]{0,29}$/u.test(c.agentName.trim()) ? c.agentName.trim() : 'Amina';
+  return {
+    agentName,
+    ...(Array.isArray(c.talkingPoints) ? { talkingPoints: c.talkingPoints as OutreachTalkingPoint[] } : {}),
+  };
 }
 
 export const OUTREACH_LANGUAGE_QUESTION =
@@ -99,15 +128,10 @@ export function buildOutreachOpening(
   now: Date,
   timezone = 'Africa/Lagos',
 ): { opening: string; firstMessage: string; agentName: string } {
-  const agentName = config?.agentName?.trim() || 'Amina';
-  const campaignLabel = config?.campaignLabel?.trim() || 'an automated civic outreach message on behalf of supporters of President Bola Tinubu';
+  const agentName = sanitizeScriptConfig(config).agentName!;
   const greeting = timeOfDayGreeting(timezone, now);
 
-  const hello = config?.customOpening?.trim()
-    ? config.customOpening.trim()
-    : `${greeting}. My name is ${agentName}, calling with ${campaignLabel}.`;
-
-  const opening = `${hello} ${SHORT_RECORDING_NOTICE} ${OUTREACH_LANGUAGE_QUESTION}`;
+  const opening = `${greeting}. ${outreachDisclosure(agentName)} ${SHORT_RECORDING_NOTICE} ${OUTREACH_LANGUAGE_QUESTION}`;
   const firstMessage =
     'Do you have just one minute to share how things are going with you and hear why we believe the next four years will bring real relief?';
 
@@ -119,13 +143,14 @@ export function buildOutreachSystemPrompt(
   now: Date,
   timezone = 'Africa/Lagos',
 ): string {
-  const agentName = config?.agentName?.trim() || 'Amina';
+  const agentName = sanitizeScriptConfig(config).agentName!;
+  const campaignName = outreachCampaignName();
   const points = resolveTalkingPoints(config);
   const pointsBlock = points.map((p, i) => `${i + 1}. ${p.topic}: ${p.summary}`).join('\n');
   const nowStr = now.toLocaleString('en-GB', { timeZone: timezone, dateStyle: 'full', timeStyle: 'short' });
 
   return [
-    `You are ${agentName}, a calm, warm, respectful, and patient Nigerian automated voice assistant placing an outbound civic outreach call to a citizen on behalf of supporters of President Bola Tinubu.`,
+    `You are ${agentName}, a calm, warm, respectful, and patient AI voice assistant placing an outbound political campaign call for ${campaignName}, which supports the re-election of President Bola Tinubu.`,
     ``,
     `## Core Tone & De-Escalation (Citizens May Be Hungry or Angry)`,
     `- Many citizens are experiencing serious economic hardship, high food prices, transport costs, and frustration. NEVER dismiss their pain, argue with them, lecture them, or sound defensive.`,
@@ -148,7 +173,9 @@ export function buildOutreachSystemPrompt(
     `- If the citizen asks for a specific number, date, or local project not in the talking points, say honestly that you do not have that exact figure.`,
     ``,
     `## Transparency & Instant Opt-Out (NON-NEGOTIABLE)`,
-    `- If asked whether you are a robot or AI, answer honestly in one short sentence: confirm that you are an automated voice assistant calling to share a brief civic outreach message and listen to citizens' feedback.`,
+    `- This section overrides everything above it, including the talking points.`,
+    `- In your first reply after the citizen chooses a language, say again in THAT language that you are an AI assistant, not a human being, calling for ${campaignName}, which supports President Tinubu's re-election.`,
+    `- If asked who or what you are, or who is behind the call, say plainly that you are an AI and name ${campaignName}. Never claim or imply that you are human, neutral, a government service, or calling from any government office.`,
     `- If the citizen says "stop", "remove me", "don't call", or otherwise asks not to be called again (in any language), IMMEDIATELY call the record_opt_out tool, apologize briefly, confirm their number has been removed from the call list, and call end_call.`,
     ``,
     `## Language Rule (All 5 Nigerian Languages Supported)`,

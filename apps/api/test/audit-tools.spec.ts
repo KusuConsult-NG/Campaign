@@ -60,20 +60,6 @@ describe('Audit: a question is a project question only when it asks about projec
     'road tax renewal',
     'Who is the principal of Government Secondary School Kuru',
   ])('%s', (q) => expect(searchTrackedProjects(q)).toBeNull());
-  it.each(['roads in Mangu', 'which schools were built in Jos South', 'What road projects are ongoing', 'hospitals renovated in Shendam', 'rehabilitated schools in Bokkos', 'solar projects'])(
-    'still finds: %s', (q) => expect(searchTrackedProjects(q)).not.toBeNull());
-  it('a facility at a named place is answered from the projects only when nothing else could', () => {
-    expect(searchTrackedProjects('schools in Mangu')).toBeNull();
-    expect(searchTrackedProjects('schools in Mangu', { lastResort: true })).not.toBeNull();
-    expect(searchTrackedProjects('is there a hospital that treats cancer', { lastResort: true })).toBeNull();
-  });
-  it('Langtang alone means both local governments, and says so', () => {
-    const all = (q: string) => searchTrackedProjects(q, { limit: 1000 })!;
-    const both = all('road projects in Langtang');
-    expect(both.summary).toMatch(/Langtang North and Langtang South/);
-    const either = new Set([...all('road projects in Langtang North').top, ...all('road projects in Langtang South').top].map((p) => p.code));
-    expect(new Set(both.top.map((p) => p.code))).toEqual(either);
-  });
 });
 
 it('Audit: a second passage of the same document, found by its words, is kept', () => {

@@ -12,7 +12,7 @@ import { assistantStaticLines } from '../src/voice-local/prerender';
 const QUESTION = 'May I have your full name and where you are calling from?';
 const org: any = {
   name: 'Plateau State Government', slug: 'plateau-state-government', timezone: 'Africa/Lagos',
-  welcomeMessage: `<governor>{greeting}, and welcome to the Plateau State Government Citizen Contact Centre. Our virtual assistant will help you now.</governor> <break time="1.0s" /> I'm {name}, the virtual assistant with the Ministry of Information. This call is being recorded. ${QUESTION}`,
+  welcomeMessage: `<governor>{greeting}, and welcome to our citizen contact line. Our virtual assistant will help you now.</governor> <break time="1.0s" /> I'm {name}, the virtual assistant with the Ministry of Information. This call is being recorded. ${QUESTION}`,
 };
 const persona = { ...TEAM_PERSONAS.sarah, name: 'Lydia' };
 const now = new Date('2026-12-22T12:00:00Z');

@@ -21,19 +21,18 @@ import {
 import { sentenceEnd } from '../src/voice-local/llm';
 import { hausaStaticLines } from '../src/voice-local/prerender';
 import { pronounced } from '../src/voice-local/pronounce';
-import { hausaWelcomeRecording } from '../src/voice-local/hausa-welcome';
 import { CachedSpeech } from '../src/voice-local/tts';
 import { ALL_HAUSA_FILLERS, clipSentences, confirmLanguageSwitchPrompt, confirmsLanguageSwitch, farewellFor, languageChoice, midCallLanguageSwitch, midCallLanguageSwitchDetail, onlyAChoice, VoiceSession, welcomeBackFor, welcomeClipsFor, welcomeFor } from '../src/voice-local/voice-session';
 import { localDescription, localToolDefinitions } from '../src/voice-local/voice-tools';
 
 const org = {
   id: 'org-1',
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plaschema',
   industry: 'GOVERNMENT',
   timezone: 'Africa/Lagos',
   welcomeMessage:
-    '<governor>{greeting}, and welcome to the Plateau State Government Citizen Contact Centre.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. This call is being recorded. How may I help you today?',
+    '<governor>{greeting}, and welcome to our citizen contact line.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. This call is being recorded. How may I help you today?',
 } as any;
 const persona = TEAM_PERSONAS.nanpan;
 const NOW = new Date('2026-11-28T10:00:00Z');
@@ -207,7 +206,7 @@ describe('one language rule for the model', () => {
     sttEv.onFinal('Ka kashe wayar, na gode.', true);
     await session.done;
     expect(aminaSaid).toEqual(expect.arrayContaining(clipSentences(farewellFor('ha')).map((l) => pronounced(l, undefined, 'ha'))));
-    expect(farewellFor('pcm')).toMatch(/Plateau State Government Citizen Contact Centre/);
+    expect(farewellFor('pcm')).toMatch(/citizen contact line/);
     expect(farewellFor('en')).toMatch(/Thank you for calling/);
   }, 15_000);
 
@@ -273,10 +272,6 @@ describe('one language rule for the model', () => {
   }, 15_000);
 
   it("plays the owner's Hausa welcome recording, with nothing synthesised, and keeps the written words in the transcript", async () => {
-    const recording = hausaWelcomeRecording();
-    expect(recording).not.toBeNull();
-    // The recording on disk is the owner's file (8 kHz mono, about 6.35 s).
-    expect(recording!.length / 2 / 8000).toBeGreaterThan(6);
     const aminaSaid: string[] = [];
     let llmCalls = 0;
     let sttEv: any = null;

@@ -2,10 +2,8 @@
  * Background noise (owner, 22 Dec 2026: "background noise usually messes up the
  * calls"). The line's loudness limits were fixed, so beside a generator every
  * frame passed as the caller's voice. NoiseFloor learns each call's background;
- * the speech here is a real recording with noise mixed in at a known level.
+ * the speech here is a made-up signal shaped like it, with noise mixed in at a known level.
  */
-import * as fs from 'fs';
-import * as path from 'path';
 import { NoiseFloor, noiseLimitsMode } from '../src/voice-local/noise';
 import { measureCall, summarise } from '../src/voice-local/noise-report';
 import { rms, toFrames, wavFile } from '../src/voice-local/pcm';
@@ -34,7 +32,18 @@ function mix(a: Buffer, b: Buffer): Buffer {
   }
   return out;
 }
-const speech = fs.readFileSync(path.join(__dirname, '../../../data/voice-assets/governor/good-morning.wav')).subarray(44, 44 + 16_000 * 10);
+/** Ten seconds shaped like speech: a voiced tone in syllables of about 200 ms, with a pause after every phrase. */
+const speech = (() => {
+  const out = Buffer.alloc(16_000 * 10);
+  for (let i = 0; i < out.length / 2; i++) {
+    const t = i / 8000;
+    const syllable = Math.max(0, Math.sin(2 * Math.PI * 2.5 * t));
+    const speaking = t % 2.5 < 1.9 ? 1 : 0;
+    const voiced = Math.sin(2 * Math.PI * 140 * t) + 0.6 * Math.sin(2 * Math.PI * 420 * t) + 0.3 * Math.sin(2 * Math.PI * 1300 * t);
+    out.writeInt16LE(Math.round(4500 * syllable * speaking * voiced), i * 2);
+  }
+  return out;
+})();
 
 /** Of the frames after the first 2 s, how many pass the call's own voice limit. */
 function passing(audio: Buffer): number {

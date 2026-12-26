@@ -7,7 +7,7 @@ import { TEAM_PERSONAS } from '../src/agent-tools/agent-tool-catalog';
 import { callSystemPrompt } from '../src/voice-local/call-setup';
 import { PER_CALL_HEADING, toResponsesInput } from '../src/voice-local/llm';
 
-const org: any = { name: 'Plateau State Government Citizen Contact Centre', slug: 'plaschema', timezone: 'Africa/Lagos', welcomeMessage: 'Hi.', aiPersonaPrompt: null };
+const org: any = { name: 'citizen contact line', slug: 'plaschema', timezone: 'Africa/Lagos', welcomeMessage: 'Hi.', aiPersonaPrompt: null };
 const input = (name: string, at: string): any[] => {
   const content = callSystemPrompt(org, { ...TEAM_PERSONAS.sarah, name }, { sip_callerstatus: 'returning', sip_callername: `Caller ${name}`, representative_name: name, organization_name: org.name }, new Date(at));
   return toResponsesInput([{ role: 'system', content }, { role: 'user', content: 'Hello' }] as any);

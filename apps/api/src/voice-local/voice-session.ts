@@ -10,6 +10,7 @@ import type { OpenAiTool } from './voice-tools';
 
 export type CallLanguage = 'en' | 'ha' | 'pcm' | 'yo' | 'ig';
 import { isOptOutPhrase, optOutReplyFor } from '../outreach/outreach-script';
+import { campaignLineFarewell, campaignLineLanguageNote } from '../campaign-line/campaign-line';
 import { pronounced } from './pronounce';
 import { callerGenderNote, VoiceGender, type CallerGender } from './voice-gender';
 import { LANGUAGE_QUESTION, withoutWelcomeBack } from './call-setup';
@@ -112,6 +113,8 @@ export interface SessionSetup {
   languageQuestion?: string;
   /** Optional instant opt-out hook (outbound outreach): called immediately when caller says "stop" / "remove me" / "don't call". */
   onOptOut?: (said: string) => Promise<void>;
+  /** An incoming call to the campaign's own line (campaign-line.ts), and the campaign's name: no State records, name question, or contact-centre greeting and farewell. */
+  campaignLine?: string;
 }
 
 /** For the model, once a citizen we rang chooses Hausa or Pidgin: say why we rang, straight away. */
@@ -341,9 +344,9 @@ export function farewellFor(lang: CallLanguage): string {
     return 'Daalụ maka oge gị taa. Ka ụbọchị gị dịrị mma, ka ọ dị.';
   }
   if (lang === 'pcm') {
-    return 'Thank you well well as you call Plateau State Government Citizen Contact Centre. We wish you a fine day. Bye-bye.';
+    return 'Thank you well well as you call citizen contact line. We wish you a fine day. Bye-bye.';
   }
-  return 'Thank you for calling the Plateau State Government Citizen Contact Centre. We wish you a pleasant day. Goodbye.';
+  return 'Thank you for calling our citizen contact line. We wish you a pleasant day. Goodbye.';
 }
 
 /** Split a short multi-sentence clip (welcome / farewell) so each sentence renders cleanly with a natural pause between sentences. */
@@ -521,7 +524,7 @@ export function readyReply(said: string, agentWords: string): { kind: 'place_con
     const still = /^(?:still|(?:i am|i'm)(?: still)?(?: (?:there|here))?)?$/.test(tail);
     const named = /^(?:(?:i am|i'm) )?(?:still )?(?:calling )?(?:in|from|at) (.+)$/.exec(tail)?.[1];
     if (rest !== words && (still || named === plain(place))) {
-      return { kind: 'place_confirmed', text: 'Thank you for confirming that. Now, how may the Plateau State Government assist you today?' };
+      return { kind: 'place_confirmed', text: 'Thank you for confirming that. Now, how may we assist you today?' };
     }
   }
   // "Hello?" alone only when they were asked something: after an answer, the model may have to say it again.
@@ -1261,7 +1264,7 @@ export class VoiceSession {
    * (sameQuestion); otherwise the line searches again, as before.
    */
   private startEarlySearch(): void {
-    if (!earlySearchEnabled() || !prefetchSearchEnabled() || this.outcome) return;
+    if (this.setup.campaignLine || !earlySearchEnabled() || !prefetchSearchEnabled() || this.outcome) return;
     if (this.activeLanguage === 'ha' || this.inGreeting() || this.awaitingLanguage || this.responding) return;
     if (this.earlySearchesThisTurn >= 3) return;
     const words = [...this.heard, this.lastInterim].join(' ').replace(/\s+/g, ' ').trim();
@@ -1659,12 +1662,15 @@ export class VoiceSession {
   }
 
   private async handleInstantOptOut(said: string): Promise<void> {
+    let recorded = true;
     try {
       await this.setup.onOptOut?.(said);
     } catch (err: any) {
+      recorded = false;
       this.deps.log('voice_local_opt_out_error', { error: String(err?.message ?? err) });
     }
-    const reply = optOutReplyFor(this.activeLanguage);
+    // Never "I have removed your number" when it was not: only the goodbye.
+    const reply = recorded ? optOutReplyFor(this.activeLanguage) : this.farewell(this.activeLanguage);
     this.messages.push({ role: 'user', content: said });
     this.messages.push({ role: 'assistant', content: reply });
     this.transcript.push({ role: 'agent', message: reply, atSecs: this.secs() });
@@ -1672,10 +1678,12 @@ export class VoiceSession {
     try {
       const r = await this.activeVoice().speak(pronounced(reply, undefined, this.activeLanguage), { personal: [] });
       if (!this.outcome) this.enqueue(forPlayback(r.audio));
+      await this.drain();
     } catch (err: any) {
       this.deps.log('voice_local_opt_out_tts_error', { error: String(err?.message ?? err) });
-      void this.finish('completed');
     }
+    // Nothing else ends this call: without it they were left on a silent line after the goodbye.
+    void this.finish('completed');
   }
 
   private async handleMidCallLanguageSwitch(lang: CallLanguage, said: string): Promise<void> {
@@ -1738,6 +1746,12 @@ export class VoiceSession {
     }
     const langNames: Record<CallLanguage, string> = { en: 'English', ha: 'Hausa', yo: 'Yoruba', ig: 'Igbo', pcm: 'Nigerian Pidgin' };
     const name = langNames[lang];
+    // The welcomes on disk are the contact centre's: the campaign's disclosure is said again in the caller's language.
+    if (this.setup.campaignLine && lang !== 'en') {
+      await this.switchCallLanguage(lang);
+      if (this.outcome) return;
+      return asTurn(campaignLineLanguageNote(name, this.setup.campaignLine, this.setup.outgoingMessage));
+    }
     // A call we placed: the inbound welcomes on disk do not fit, so in Hausa and Pidgin the model says why we rang.
     if (this.setup.outgoingMessage && lang !== 'en') {
       await this.switchCallLanguage(lang);
@@ -1792,6 +1806,10 @@ export class VoiceSession {
       this.fail(`speech: ${err?.message ?? err}`);
     }
     if (switching) await switching;
+  }
+
+  private farewell(lang: CallLanguage): string {
+    return this.setup.campaignLine ? campaignLineFarewell(lang) : farewellFor(lang);
   }
 
   /** The opening is still playing and has not yet reached its question. */
@@ -2107,7 +2125,7 @@ export class VoiceSession {
       // "are you still there?", then goodbye.
       const lang = this.activeLanguage;
       // No language chosen yet: the question itself is asked again first, never the next one.
-      const line = this.nudges === 1 && this.awaitingLanguage ? (this.setup.languageQuestion ?? LANGUAGE_QUESTION) : this.nudges < 3 ? checkInLineFor(lang) : farewellFor(lang);
+      const line = this.nudges === 1 && this.awaitingLanguage ? (this.setup.languageQuestion ?? LANGUAGE_QUESTION) : this.nudges < 3 ? checkInLineFor(lang) : this.farewell(lang);
       this.deps.log('voice_local_silence_check', { check: this.nudges, language: lang });
       void this.speakFixed(line, this.nudges >= 3);
     }
@@ -2269,7 +2287,7 @@ export class VoiceSession {
       const grew = this.questionGrew;
       this.questionGrew = false;
       const answering = grew || (!searched && this.messages[this.messages.length - 1]?.role === 'user');
-      if (answering && prefetchSearchEnabled()) {
+      if (answering && !this.setup.campaignLine && prefetchSearchEnabled()) {
         const words = lastCallerWords(this.messages);
         const early = this.takeEarlySearch(words);
         // Nobody waits for a search in a medical emergency ("she cannot breathe, what should I do?").
@@ -2633,7 +2651,7 @@ export class VoiceSession {
       this.lastActivity = this.now();
       if (this.hangupRequested && !this.outcome) {
         if (!this.spokenThisTurn.trim()) {
-          const bye = farewellFor(this.activeLanguage);
+          const bye = this.farewell(this.activeLanguage);
           this.messages.push({ role: 'assistant', content: bye });
           this.transcript.push({ role: 'agent', message: bye, atSecs: this.secs() });
           try {
@@ -2771,12 +2789,16 @@ export class VoiceSession {
         } catch {
           /* default reason */
         }
+        let recorded = true;
         try {
           await this.setup.onOptOut?.(reason);
         } catch (err: any) {
+          recorded = false;
           this.deps.log('voice_local_opt_out_tool_error', { error: String(err?.message ?? err) });
         }
-        this.messages.push({ role: 'tool', tool_call_id: call.id, content: '{"ok":true,"message":"Number added to Do-Not-Call list immediately."}' });
+        this.messages.push({ role: 'tool', tool_call_id: call.id, content: recorded
+            ? '{"ok":true,"message":"Number added to Do-Not-Call list immediately."}'
+            : '{"ok":false,"message":"The number was NOT recorded. Do not say it was: apologise, say goodbye and call end_call."}' });
         continue;
       }
       if (call.function.name === 'set-call-language') {

@@ -2,7 +2,7 @@
 
 ## Why this exists
 
-Alphatech's PBX will not forward calls for **08000000456** to an outside SIP
+Alphatech's PBX will not forward calls for **YOUR_LINE** to an outside SIP
 address. It only delivers calls to a device **registered** as an extension
 (1000). ElevenLabs cannot register to a PBX — it only receives calls sent to
 `sip.rtc.elevenlabs.io`. Nothing in the app or in ElevenLabs can close that gap
@@ -10,8 +10,8 @@ on its own, and Render cannot carry voice media (no UDP), so the bridge runs on
 a small server of its own:
 
 ```
-caller → toll-free 08000000456 → Alphatech PBX ──(ext 1000, UDP)──▶ THIS BRIDGE
-        ──(TCP 5060, +2348000000456)──▶ ElevenLabs agent "Nanpan" ──▶ our API tools
+caller → toll-free YOUR_LINE → Alphatech PBX ──(ext 1000, UDP)──▶ THIS BRIDGE
+        ──(TCP 5060, +234XXXXXXXXXX)──▶ ElevenLabs agent "your agent" ──▶ our API tools
 ```
 
 It registers as extension 1000, takes every call Alphatech delivers, rewrites
@@ -46,7 +46,7 @@ started by the container; the native `setup.sh` install does not start it).
    number's inbound *allowed addresses* (Agents → Phone numbers → the toll-free
    number → Inbound). Without it ElevenLabs refuses the calls.
 
-5. **Call 08000000456.** `sudo ./check.sh` shows registration, live calls and
+5. **Call YOUR_LINE.** `sudo ./check.sh` shows registration, live calls and
    the last log lines.
 
 ## When it does not work

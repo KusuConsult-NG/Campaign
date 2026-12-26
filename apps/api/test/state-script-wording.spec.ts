@@ -18,8 +18,7 @@
  * "DO NOT ask" example, it still matched a plain text search).
  */
 import { SYSTEM_PROMPT, agentPromptFor } from '../src/agent-tools/agent-tool-catalog';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const state = require('../../../scripts/update-state-info-center.js');
+import * as state from './support/contact-centre-script';
 
 /** Phase 3 of the document, question by question. */
 const SECTOR_QUESTIONS: Record<string, string[]> = {
@@ -53,7 +52,7 @@ const GENERAL_FOLLOW_UP =
 
 /** The Plateau agency's prompt as the live agent receives it: script, persona, guardrails. */
 const plateauPrompt = agentPromptFor({
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plateau-state',
   timezone: 'Africa/Lagos',
   welcomeMessage: state.STATE_WELCOME_MESSAGE,

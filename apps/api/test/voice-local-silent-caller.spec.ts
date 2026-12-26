@@ -256,7 +256,7 @@ describe('a name the caller spelled is saved as spelled', () => {
 });
 
 describe('the instructions', () => {
-  const org: any = { name: 'Plateau State Government Citizen Contact Centre', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: '<governor>x</governor>' };
+  const org: any = { name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: '<governor>x</governor>' };
   const prompt = callSystemPrompt(org, { id: 'x', name: 'Ngozi', gender: 'female' } as any, { sip_callerstatus: 'new' }, new Date('2026-12-01T10:00:00Z'));
   it('no longer use "Commissioner for Information" as an example the model can reach for', () => {
     expect(KNOWLEDGE_RULE).not.toMatch(/Commissioner for Information/);

@@ -34,7 +34,7 @@ describe('what the phone agent reads is speakable, and it is told to speak', () 
 
   it('puts the SPOKEN FORM rule in the guardrails, after the persona', () => {
     const prompt = agentPromptFor({
-      name: 'Plateau State Government Citizen Contact Centre', slug: 'plateau-state', timezone: 'Africa/Lagos',
+      name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos',
       welcomeMessage: null, aiPersonaPrompt: 'Use numbered lists for clarity.',
     } as any);
     expect(prompt).toContain(`SPOKEN FORM: ${SPOKEN_FORM_INSTRUCTION}`);

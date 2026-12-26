@@ -1,12 +1,7 @@
 # Provenance
 
-This codebase is a repurposing of **Customer Care Agent** — a commercial
-multi-tenant customer-experience product whose flagship tenant was PLASCHEMA,
-the Plateau State Contributory Healthcare Management Agency.
-
-It is being rebuilt as a **State-wide citizen customer care platform**, operated
-by the Ministry of Information, with every ministry, department and agency as
-an isolated tenant of one deployment.
+This codebase is derived from **Customer Care Agent**, a multi-tenant customer-experience
+product. It is independent of, and must hold no data from, any government deployment of it.
 
 ## What was removed, and why
 
@@ -86,7 +81,7 @@ These were true of the upstream system and remain true here:
   health scheme's own plans and facilities into its rows, so it kept working.
   An agency with no services configured cannot run a registration and hands
   over, rather than asking a citizen to choose from an empty list.
-  `ENROLLMENT_FLOW_NAME` stays `'plaschema-enrollment'` deliberately — it is
+  `ENROLLMENT_FLOW_NAME` stays an old internal identifier deliberately — it is
   written into `Conversation.flowState`, so renaming it would strand every
   citizen part-way through a form.
 

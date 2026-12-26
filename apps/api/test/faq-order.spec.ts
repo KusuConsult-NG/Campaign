@@ -21,6 +21,7 @@
  * question on WhatsApp. Both engines must keep the same guarantees, and what
  * an agency is told its ordering controls is one of them.
  */
+import { LINEUP } from './support/events-lineup';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -29,8 +30,6 @@ import { AppModule } from '../src/app.module';
 import { AgentToolsService } from '../src/agent-tools/agent-tools.service';
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes } from 'crypto';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { createTenant, dropTenant, TestTenant } from './support/tenant';
 
 describe('FAQ order', () => {
@@ -236,10 +235,7 @@ describe('FAQ order', () => {
       // November events — so a caller asking about December heard one event.
       // Every earlier test passed the WHOLE file to relevantPassage, which is
       // why none of them saw it.
-      const body = readFileSync(
-        join(__dirname, '..', '..', '..', 'data', 'mda-knowledge', 'December-Tourism-Month-2026-Events.md'),
-        'utf8',
-      );
+      const body = LINEUP;
       const chunks: string[] = [];
       for (let i = 0; i < body.length; i += 1800 - 180) chunks.push(body.slice(i, Math.min(i + 1800, body.length)).trim());
       expect(chunks.length).toBeGreaterThan(1);

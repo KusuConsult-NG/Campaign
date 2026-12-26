@@ -869,7 +869,7 @@ function CreateAgencyDialog({ onClose, onCreated }: { onClose: () => void; onCre
           </select>
         </div>
         <Field label="Owner full name" value={ownerFullName} onChange={setOwnerFullName} placeholder="Permanent Secretary" required />
-        <Field label="Owner email" value={ownerEmail} onChange={setOwnerEmail} placeholder="ps@works.plateaustate.gov.ng" type="email" required />
+        <Field label="Owner email" value={ownerEmail} onChange={setOwnerEmail} placeholder="owner@example.org" type="email" required />
         <Field label="Public phone (optional)" value={phone} onChange={setPhone} placeholder="+2348031234567" />
 
         <div className="flex items-center justify-end gap-2 pt-2">

@@ -36,7 +36,7 @@ describe('Plateau name rotation', () => {
   beforeAll(async () => {
     const org = await prisma.organization.create({
       data: {
-        name: 'Plateau State Government Citizen Contact Centre',
+        name: 'citizen contact line',
         slug: `plateau-rotation-${randomBytes(4).toString('hex')}`,
         industry: 'GOVERNMENT',
         timezone: 'Africa/Lagos',
