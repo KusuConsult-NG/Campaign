@@ -41,7 +41,7 @@ describe('waiting-room sounds', () => {
     expect(said).toHaveLength(4);
     // With the line's pronunciations, as every spoken sentence on a call.
     expect(said[0]).toBe(pronounced(QUEUE_TEXTS.hold));
-    expect(said[0]).toMatch(/^Thank you for calling the Platoe State Government/);
+    expect(said[0]).toMatch(/^Thank you for calling our citizen contact line/);
   });
 
   it('refuses, rather than writing an empty file, when no voice is configured', async () => {

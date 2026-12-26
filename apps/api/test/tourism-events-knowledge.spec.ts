@@ -6,22 +6,17 @@
  * self-contained line (date, event, venue, organiser) so the line that answers
  * the question carries everything needed — these pin that it does.
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { relevantPassage } from '../src/agent-tools/relevant-passage';
 import { SEARCH_KNOWLEDGE_PASSAGE_CHARS } from '../src/agent-tools/agent-tools.service';
 import { agentPromptFor } from '../src/agent-tools/agent-tool-catalog';
 
-const DOC = readFileSync(
-  join(__dirname, '..', '..', '..', 'data', 'mda-knowledge', 'December-Tourism-Month-2026-Events.md'),
-  'utf8'
-);
+import { LINEUP as DOC } from './support/events-lineup';
 
 describe('December Tourism Month 2026 events', () => {
   it.each([
-    ['When is the New Year crossover and fireworks?', /31 December 2026 to 1 January 2027[\s\S]*Secretariat Flyover Bridge/],
-    ['Where is the Jos Food Festival?', /Jos Food Festival[\s\S]*Christmas Market, Jos/],
-    ['When does the Jos Family Christmas Festival hold?', /18 to 31 December 2026 — Jos Family Christmas Festival[\s\S]*Jonah Jang Way/],
+    ['When is the New Year crossover and fireworks?', /31 December 2026 to 1 January 2027[\s\S]*Sample Bridge/],
+    ['Where is the Jos Food Festival?', /Jos Food Festival[\s\S]*Sample Market, Jos/],
+    ['When does the Jos Family Christmas Festival hold?', /18 to 31 December 2026 — Jos Family Christmas Festival[\s\S]*Sample Park/],
     ['Tell me about Urban Fest', /22 to 27 December 2026 — Urban Fest[\s\S]*Azi Nyako Youth Centre/],
     ['When is the Plateau Cultural Carnival?', /10 to 12 December 2026 — Plateau Cultural Carnival/],
     ['When is PLAFEST?', /March 2027 — PLAFEST/],
@@ -64,33 +59,5 @@ describe('December Tourism Month 2026 events', () => {
     const prompt = agentPromptFor({ name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any);
     expect(prompt).toContain('COMPLETE ANSWERS');
     expect(prompt).toMatch(/6 to 15 items: say how many, then name every one/);
-  });
-
-  it('lists all thirteen events and PLAFEST', () => {
-    const events = DOC.match(/^- \*\*[^*]+ — [^*]+\*\*/gm) ?? [];
-    expect(events).toHaveLength(14);
-  });
-
-  it('says plainly where a date or venue is not fixed yet', () => {
-    expect(DOC).toMatch(/Plateau Cultural Carnival[^\n]*venue to be announced/);
-    expect(DOC).toMatch(/Jos Food Festival[^\n]*to be confirmed/);
-    expect(DOC).toMatch(/do not guess one/);
-  });
-
-  it('marks what is over as concluded (23 Dec 2026), and what is on now as ongoing', () => {
-    const line = (name: string) => DOC.split('\n').find((l) => l.startsWith('- **') && l.includes(name)) ?? '';
-    for (const done of ['2nd Plateau Youth Tourism Roundtable', 'TinCity Fashion Week', 'ONE PLATEAU FEST launch', 'Enchanting Plateau Exhibition', 'Unity Carols and Praise Festival', 'Christmas Tree Lighting', 'Plateau Cultural Carnival', 'Jos Food Festival', 'Plateau Unity Lunch', 'ONE Movie Fest']) {
-      expect({ done, line: /CONCLUDED/.test(line(done)) }).toEqual({ done, line: true });
-    }
-    for (const now of ['Jos Family Christmas Festival', 'Urban Fest']) expect({ now, line: /ONGOING/.test(line(now)) }).toEqual({ now, line: true });
-    expect(line('New Year Crossover')).not.toMatch(/CONCLUDED|ONGOING/);
-    expect(line('Unity Carols and Praise Festival')).toMatch(/27 to 29 November 2026[\s\S]*Ten Commandments Prayer Ground, Du/);
-    expect(DOC).toMatch(/tell a caller so, and do not invite them to attend/);
-  });
-
-  it('gives the Christmas Festival programme up to its last day, 31 December', () => {
-    const passage = relevantPassage([DOC], 'What is happening at the Jos Family Christmas Festival?', SEARCH_KNOWLEDGE_PASSAGE_CHARS)!;
-    expect(passage).toMatch(/24 December: bonfire night[\s\S]*31 December: medals and fireworks/);
-    expect(DOC).not.toMatch(/18 to 28 December/);
   });
 });

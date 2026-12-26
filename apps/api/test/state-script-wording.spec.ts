@@ -18,8 +18,7 @@
  * "DO NOT ask" example, it still matched a plain text search).
  */
 import { SYSTEM_PROMPT, agentPromptFor } from '../src/agent-tools/agent-tool-catalog';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const state = require('../../../scripts/update-state-info-center.js');
+import * as state from './support/contact-centre-script';
 
 /** Phase 3 of the document, question by question. */
 const SECTOR_QUESTIONS: Record<string, string[]> = {

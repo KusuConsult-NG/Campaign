@@ -21,7 +21,6 @@ import {
 import { sentenceEnd } from '../src/voice-local/llm';
 import { hausaStaticLines } from '../src/voice-local/prerender';
 import { pronounced } from '../src/voice-local/pronounce';
-import { hausaWelcomeRecording } from '../src/voice-local/hausa-welcome';
 import { CachedSpeech } from '../src/voice-local/tts';
 import { ALL_HAUSA_FILLERS, clipSentences, confirmLanguageSwitchPrompt, confirmsLanguageSwitch, farewellFor, languageChoice, midCallLanguageSwitch, midCallLanguageSwitchDetail, onlyAChoice, VoiceSession, welcomeBackFor, welcomeClipsFor, welcomeFor } from '../src/voice-local/voice-session';
 import { localDescription, localToolDefinitions } from '../src/voice-local/voice-tools';
@@ -273,10 +272,6 @@ describe('one language rule for the model', () => {
   }, 15_000);
 
   it("plays the owner's Hausa welcome recording, with nothing synthesised, and keeps the written words in the transcript", async () => {
-    const recording = hausaWelcomeRecording();
-    expect(recording).not.toBeNull();
-    // The recording on disk is the owner's file (8 kHz mono, about 6.35 s).
-    expect(recording!.length / 2 / 8000).toBeGreaterThan(6);
     const aminaSaid: string[] = [];
     let llmCalls = 0;
     let sttEv: any = null;

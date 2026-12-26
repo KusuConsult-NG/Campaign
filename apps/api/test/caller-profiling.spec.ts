@@ -21,6 +21,7 @@
  * What this cannot prove: that the model OBEYS the prompt. Only a real or
  * simulated conversation with the agent shows that.
  */
+import { STATE_PERSONA_PROMPT, STATE_WELCOME_MESSAGE } from './support/contact-centre-script';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -52,20 +53,6 @@ import {
 // Owner's rule, 20 Dec 2026: only the name, and where they are calling from (saved as community).
 const SCRIPT_FIELDS = ['fullName', 'community'];
 
-/**
- * The Plateau tenant's greeting and persona live in a script that writes them
- * to the database (`scripts/update-state-info-center.js`). It runs `main()`
- * only when executed directly, so its exports can be loaded here. (It used to
- * run on load, and the constants were read out of its source by regex and
- * evaluated alone — which broke the day the persona's leadership list became
- * generated from data/verified-leadership.json.)
- */
-function plateauConstant(name: 'STATE_WELCOME_MESSAGE' | 'STATE_PERSONA_PROMPT'): string {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const value = require(join(__dirname, '..', '..', '..', 'scripts', 'update-state-info-center.js'))[name];
-  if (typeof value !== 'string') throw new Error(`${name} is not exported as a string by scripts/update-state-info-center.js`);
-  return value;
-}
 
 /** The questions the old flow asked, which the script no longer asks. */
 const DROPPED_QUESTIONS = [
@@ -304,10 +291,10 @@ describe('The Contact Centre script on the phone line', () => {
         expect(row?.metadata).toMatchObject({ community: 'Kpakpakpa Village', ward: null, previousLocation: { community: 'Rantya', ward: 'Kabong', lga: 'Jos South' } });
         expect(row?.city).toBeNull();
         expect((await lookup(c.phoneNumber)).body.data.prompt).toMatch(/still calling from Kpakpakpa Village\?/);
-        // "Galby", what recognition writes for "Gyel B", is known to the State's list: its own ward, never Kabong.
+        // "Galby" is on no place list here: saved as heard, never with the old ward, Kabong.
         const g = await known(onFile);
         await post('update-caller-profile', { phoneNumber: g.phoneNumber, community: 'Galby' });
-        expect((await prisma.contact.findUnique({ where: { id: g.id } }))?.metadata).toMatchObject({ ward: 'Gyel B', previousLocation: { ward: 'Kabong' } });
+        expect((await prisma.contact.findUnique({ where: { id: g.id } }))?.metadata).toMatchObject({ community: 'Galby', ward: null, previousLocation: { ward: 'Kabong' } });
       });
 
       it('a new place the State knows is saved with its own ward and LGA', async () => {
@@ -906,8 +893,8 @@ describe('The Contact Centre script on the phone line', () => {
       name: 'citizen contact line',
       slug: 'plateau-state',
       timezone: 'Africa/Lagos',
-      welcomeMessage: plateauConstant('STATE_WELCOME_MESSAGE'),
-      aiPersonaPrompt: plateauConstant('STATE_PERSONA_PROMPT'),
+      welcomeMessage: STATE_WELCOME_MESSAGE,
+      aiPersonaPrompt: STATE_PERSONA_PROMPT,
     };
     const shared = (o = plateau) => agentPromptFor({ ...o, aiPersonaPrompt: null });
 

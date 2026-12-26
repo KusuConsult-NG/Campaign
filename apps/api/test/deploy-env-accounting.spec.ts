@@ -47,6 +47,7 @@ const DELIBERATELY_OMITTED: Record<string, string> = {
   STORAGE_DIR: 'Single-server only (deploy/vps/install.sh). On Render the disk is wiped by every deploy; files go to Supabase.',
   STORAGE_LINK_SECRET: 'Single-server only (deploy/vps/install.sh generates it). Render keeps files in Supabase, which signs its own links.',
   CALLBACK_AUTO_DIAL_ONLY: 'Single-server only (server.env.example): the numbers a trial of automatic call backs may ring.',
+  CAMPAIGN_LINE_NAME: 'Single-server only (server.env.example): the campaign named on calls to its own voice line.',
   LOCAL_VOICE_PIPELINE: 'Single-server only: needs Asterisk on the same machine (deploy/vps).',
   AZURE_SPEECH_KEY: 'Single-server voice line only (deploy/vps/deploy.env).',
   AZURE_SPEECH_REGION: 'Single-server voice line only (deploy/vps/deploy.env).',

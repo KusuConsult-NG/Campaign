@@ -52,8 +52,7 @@ import {
 // These tests cover the thank-you filler's behaviour when it is on; it is off by default since 19 Dec 2026
 // (thanksFillerOn). The default is tested in voice-local.spec.ts.
 process.env.LOCAL_VOICE_THANKS_FILLER = 'on';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const state = require('../../../scripts/update-state-info-center.js');
+import * as state from './support/contact-centre-script';
 
 const plateau = {
   name: 'citizen contact line',
@@ -650,7 +649,7 @@ describe('pronunciations set on the server, and hearing them first', () => {
     const req = parseTakeArgs(['Plateau', 'Plah-toe', 'Plah toe']);
     expect(req.sentence).toBe(DEFAULT_SENTENCE);
     expect(takeTexts(req).map((t) => t.text)).toEqual([
-      'Thank you for calling our citizen contact line.',
+      'Thank you for calling the Plateau State Government Citizen Contact Centre.',
       'Thank you for calling the Plah-toe State Government Citizen Contact Centre.',
       'Thank you for calling the Plah toe State Government Citizen Contact Centre.',
     ]);

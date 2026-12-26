@@ -13,16 +13,10 @@
  * about the wrong agency or that there was no information.
  */
 import { randomBytes } from 'crypto';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { prisma } from '@ace/database';
 import { QdrantRAGService } from '@ace/orchestrator';
 
-const LINEUP_TITLE = 'December Tourism Month 2026 — Plateau State Events Lineup';
-const LINEUP = readFileSync(
-  join(__dirname, '..', '..', '..', 'data', 'mda-knowledge', 'December-Tourism-Month-2026-Events.md'),
-  'utf8'
-);
+import { LINEUP, LINEUP_TITLE } from './support/events-lineup';
 
 // What the State's real corpus looks like to keyword search: most titles say
 // "Plateau", one says "Urban", one body says "festival", one says "manifest".

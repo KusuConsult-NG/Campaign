@@ -1062,8 +1062,13 @@ describe('voice-local: the Governor is only ever his approved recordings', () =>
     const savedKey = process.env.SPITCH_API_KEY;
     voice.governorEngine = (LocalVoiceService as any).defaultGovernorEngine;
     try {
-      const live = await (voice as any).governorVoice(tenant.orgId);
-      expect(live?.engine?.name).toBe('governor-approved-wav');
+      const recordings = jest.spyOn(StaticGovernorAudio, 'fromDisk').mockReturnValue({ name: 'governor-approved-wav' } as any);
+      try {
+        const live = await (voice as any).governorVoice(tenant.orgId);
+        expect(live?.engine?.name).toBe('governor-approved-wav');
+      } finally {
+        recordings.mockRestore();
+      }
       // The recordings missing, and a Spitch "Governor voice" configured (as on the server on 29 Nov 2026).
       process.env.SPITCH_GOVERNOR_VOICE = 'voice_clone_test';
       process.env.SPITCH_API_KEY = 'sp-test';

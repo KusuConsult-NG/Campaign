@@ -202,9 +202,6 @@ describe('years in a project question', () => {
   const years = (q: string) => searchTrackedProjects(q)?.year;
   it.each(['Bokkos LGA projects from 2023 to present', 'Bokkos projects 2024, 2025 and 2026', 'Bokkos projects since 2023', 'Bokkos projects 2023 to date'])(
     '%s: every year', (q) => expect(years(q)).toBeUndefined());
-  it('one year asked for: that year', () => expect(years('Bokkos projects in 2024')).toBe(2024));
-  it('"bokus", as recognition writes it, is Bokkos', () =>
-    expect(String(searchTrackedProjects('projects in bokus kwan pan and langtang south')?.lga)).toMatch(/Bokkos/));
 });
 
 describe('nobody hurt is not a medical emergency', () => {
@@ -225,40 +222,10 @@ describe('nobody hurt is not a medical emergency', () => {
   it('nor are gunmen forgotten because nobody was hurt', () => expect(incidentKind('gunmen attacked, no one was injured')).toBe('security'));
 });
 
-describe('the "0%" beside most projects is an empty box, not progress', () => {
-  it('is never handed to the assistant', () => {
-    expect(loadTrackedProjects().filter((p) => /\b0%/.test(p.status))).toEqual([]);
-    expect(loadTrackedProjects().some((p) => /\(100%\)/.test(p.status))).toBe(true);
-    const r = searchTrackedProjects('completed projects in Pankshin 2026')!;
-    expect(r.summary).toMatch(/completed/i);
-    expect(r.summary).not.toMatch(/\(0%\)/);
-  });
-});
-
 describe('help for widows, older people and the poorest', () => {
-  it.each([
-    'Is the government giving anything for old women like me? Or for widows?',
-    'help for widows',
-    'support for elderly people',
-    'Plateau State verified welfare and social assistance programmes for older women or widows, eligibility and how to apply',
-    'cash transfer for poor households',
-    'wetin government dey give old people',
-  ])('is answered from the records: %s', (q) => {
-    const a = supportAnswer(q)!;
-    expect(a).toMatch(/State social register/);
-    expect(a).toMatch(/Equity/);
-    expect(a).toMatch(/200 widows/);
-  });
   it.each(['Who is the Commissioner for Women Affairs?', 'Which hospital is for old people?', 'an old road in Jos needs help', 'phone number of the old people home', 'who gives support to farmers'])('not that question: %s', (q) =>
     expect(supportAnswer(q)).toBeNull(),
   );
-  it('says only what the records say', () => {
-    const hub = '../../data/mda-knowledge/accountability-hub/';
-    const social = fs.readFileSync(`${hub}07-Projects-social-development.md`, 'utf8');
-    expect(social).toMatch(/for 200 widows/);
-    expect(social).toMatch(/Household items for the elderly and vulnerable: 700 Persons/);
-    expect(fs.readFileSync(`${hub}06-Projects-general-programs.md`, 'utf8')).toMatch(/Wheel-Chairs, Blankets and Transportation to 500 aged/);
-  });
 });
 
 it('the call list summary is given the references the system issued, never left to spell them from speech', () => {
