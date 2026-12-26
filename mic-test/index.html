@@ -86,9 +86,18 @@ async function start() {
     const m = JSON.parse(e.data);
     if (m.type === 'connected') { call = ws; status('Connected. Listen to the opening, then speak.'); $('levels').hidden = false; $('go').textContent = 'End conversation'; $('go').className = 'end'; $('go').disabled = false; }
     if (m.type === 'error') { done = true; status([m.message, ...(m.details ?? [])].join(' '), true); }
-    if (m.type === 'ended') { done = true; status(m.failed ? `The conversation broke off. Check the keys and the credit on each account.${m.details.length ? ` The service said: ${m.details.join(' ')}` : ''}` : 'Conversation ended.', m.failed); show(m); }
+    if (m.type === 'ended') { done = true; status(m.failed ? why(m.details) : 'Conversation ended.', m.failed); show(m); }
   };
   ws.onclose = () => { if (!done) status('The test stopped. Is the Terminal window still open?', true); release(); };
+}
+function why(details) {
+  const d = details.join(' ');
+  const who = /speech recognition/i.test(d) ? 'Deepgram' : (/OpenAI|Spitch|Deepgram/i.exec(d) ?? ['one of the services'])[0];
+  const cause = /\b(401|403)\b|incorrect api key/i.test(d) ? `${who} refused the key. Check it in keys.env, then start the test again.`
+    : /\b402\b|credit|quota|balance|billing/i.test(d) ? `The ${who} account may be out of credit.`
+    : /did not connect|could not find|ENOTFOUND|ETIMEDOUT|ECONN|fetch failed/i.test(d) ? `This Mac could not reach ${who}. Check the internet connection and try again.`
+    : 'Try again.';
+  return `The conversation broke off. ${cause}${d ? ` (${d})` : ''}`;
 }
 function show(m) {
   $('said').textContent = m.transcript || 'Nothing was saved.';

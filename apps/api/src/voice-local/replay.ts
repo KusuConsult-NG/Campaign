@@ -40,6 +40,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { campaignLineName } from '../campaign-line/campaign-line';
 import { callerVariablesFor, profileOf } from '../agent-tools/caller-profile';
 import { TEAM_PERSONAS, type TeamPersona } from '../agent-tools/agent-tool-catalog';
 import { CALL_RECORDING_BUCKET, downloadObject } from '../common/object-storage';
@@ -328,6 +329,11 @@ async function main() {
   if (!slug) {
     console.error('Usage: node apps/api/dist/voice-local/replay.js <agency-slug> [--gate | --hear local-<uuid>]');
     process.exit(2);
+  }
+  // A new campaign line has no recorded calls to replay. Said aloud; once the list exists, an empty one is an error again.
+  if (gate && campaignLineName() && !fs.existsSync(CASES_FILE)) {
+    console.log('No recorded campaign calls to replay yet: NOTHING was checked. Add calls to data/voice-replay-cases.json as problems are found.');
+    return;
   }
   if (!process.env.DEEPGRAM_API_KEY?.trim()) throw new Error('DEEPGRAM_API_KEY is not set: the replay needs the line\'s own recognition.');
   const { prisma } = await import('@ace/database');

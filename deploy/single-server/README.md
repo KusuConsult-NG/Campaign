@@ -43,11 +43,11 @@ dashboard or a large upload cannot make a call stutter.
 2. **Get the code and prepare the server** (as root):
 
    ```bash
-   git clone https://github.com/KusuConsult-NG/Customer-Assistant.git /opt/customer-assistant
+   git clone https://github.com/KusuConsult-NG/Campaign.git /opt/campaign
    ```
 
    ```bash
-   cd /opt/customer-assistant/deploy/single-server && sudo ./install.sh
+   cd /opt/campaign/deploy/single-server && sudo ./install.sh
    ```
 
    This installs Docker, rclone and the firewall rules, and schedules the

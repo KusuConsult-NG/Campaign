@@ -35,7 +35,7 @@ jobs:
     # Pinned to Ubuntu 24.04 LTS (matches production host and avoids ubuntu-latest
     # rolling to 26.04 where Playwright's --with-deps font packages fail apt).
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
 
     services:
       postgres:
@@ -112,6 +112,7 @@ jobs:
           done
 
       - name: Build all workspaces
+        id: build
         run: npx turbo run build
 
       - name: Package unit suites
@@ -136,7 +137,10 @@ jobs:
         working-directory: apps/api
         run: npx jest --forceExit
 
+      # The browser tests run even when a test above failed: the Outreach page's
+      # known failure had kept them from running at all. The job still fails.
       - name: Install Playwright Chromium
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: apps/web
         run: |
           # GitHub's ubuntu-24.04 runner ships packages.microsoft.com, which can
@@ -156,9 +160,12 @@ jobs:
       # seeded user. Runs after the API jest step so its data cannot bleed into
       # those assertions.
       - name: Seed demo data for e2e
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node packages/database/prisma/seed.js
 
       - name: Boot API + web for e2e
+        id: boot
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           node apps/api/dist/main.js > /tmp/api.log 2>&1 &
           (cd apps/web && npx next start -p 3000 > /tmp/web.log 2>&1 &)
@@ -172,6 +179,7 @@ jobs:
           [ "$a" = "200" ] && [ "$w" = "200" ]
 
       - name: Playwright e2e (full stack)
+        if: ${{ !cancelled() && steps.boot.outcome == 'success' }}
         working-directory: apps/web
         run: npx playwright test
 

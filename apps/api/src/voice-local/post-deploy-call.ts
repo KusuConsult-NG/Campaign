@@ -23,6 +23,7 @@
  */
 import * as net from 'net';
 import * as path from 'path';
+import { campaignLineName } from '../campaign-line/campaign-line';
 import { encodeFrame, FRAME_BYTES, FrameReader, KIND, uuidToPayload } from './audiosocket';
 import { assistantTtsFromEnv, CachedSpeech } from './tts';
 import { TtsCache } from './tts-cache';
@@ -175,7 +176,7 @@ export async function testCall(deps: CallDeps, t: Thresholds = DEFAULTS): Promis
     // 4. A question the model must answer (search, model, voice).
     started = now();
     try {
-      await say('Who is the Commissioner for Information?');
+      await say(campaignLineName() ? 'What is the campaign saying about student loans?' : 'Who is the Commissioner for Information?');
     } catch (e: any) {
       stage('answer', false, `could not synthesise test caller speech: ${e?.message ?? e}`, started);
       return out;

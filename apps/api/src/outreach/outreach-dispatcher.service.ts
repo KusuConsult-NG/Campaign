@@ -197,15 +197,17 @@ export class OutreachDispatcherService implements OnModuleInit, OnModuleDestroy 
       const { opening, firstMessage } = buildOutreachOpening(scriptConfig, now, DEFAULT_TIMEZONE);
       const systemPrompt = buildOutreachSystemPrompt(scriptConfig, now, DEFAULT_TIMEZONE);
 
+      // No number of our own to show: nothing is claimed or dialled. It once fell back to another service's number.
+      const line = await outboundLineFor(organizationId).catch(() => null);
+      const fromNumber = line?.phoneNumber || process.env.ALPHATECH_CALLER_ID?.trim();
+      if (!fromNumber) return { status: 'held', reason: 'No caller number is set for this organization, so no call can be placed.' };
+
       // Atomic claim so two sweeps never dial the same citizen concurrently.
       const claimed = await prisma.outreachRecipient.updateMany({
         where: { id: recipient.id, status: recipient.status },
         data: { status: 'DIALLING', attempts: { increment: 1 }, lastCalledAt: now },
       });
       if (claimed.count !== 1) continue;
-
-      const line = await outboundLineFor(organizationId).catch(() => null);
-      const fromNumber = line?.phoneNumber || process.env.ALPHATECH_CALLER_ID?.trim() || '+2348000000779';
 
       try {
         const { callId } = outgoingCalls.request({

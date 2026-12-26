@@ -2,6 +2,7 @@
  * The campaign's incoming line, a whole call against the real app and database.
  * Only the paid providers (recognition, model, speech) are stand-ins.
  */
+import { createSpitchHausaTranscriber, deepgramUrl } from '../src/voice-local/stt';
 import * as fs from 'fs';
 import * as net from 'net';
 import * as os from 'os';
@@ -12,7 +13,7 @@ import { prisma, WITHIN_48_HOURS } from '@ace/database';
 import { createTestApp } from './support/create-test-app';
 import { createTenant, dropTenant, type TestTenant } from './support/tenant';
 import { agentPromptFor, firstMessageFor, welcomeBackMessageFor } from '../src/agent-tools/agent-tool-catalog';
-import { campaignLinePrompt } from '../src/campaign-line/campaign-line';
+import { CAMPAIGN_LINE_WORDS, campaignLinePrompt } from '../src/campaign-line/campaign-line';
 import { CallbackDispatcherService, autoDialMode, ringsItself } from '../src/telephony/callback-dispatcher.service';
 import { outgoingCalls } from '../src/telephony/outgoing-calls';
 import * as compliance from '../src/outreach/outreach-compliance';
@@ -302,6 +303,18 @@ describe('the campaign incoming line', () => {
       expect(text).toMatch(/AI assistant/);
       expect(text).not.toMatch(/plateau/i);
     }
+  });
+
+  it('tells speech recognition to expect the campaign\'s words, not the inherited contact centre\'s', async () => {
+    const terms = new URL(deepgramUrl('en')).searchParams.getAll('keyterm');
+    expect(terms).toEqual([...CAMPAIGN_LINE_WORDS]);
+    let hausa = '';
+    const fetchImpl = (async (_u: string, init: any) => ((hausa = init.body.get('special_words')), new Response(JSON.stringify({ text: 'Sannu' })))) as any;
+    const loud = Buffer.alloc(16_000);
+    for (let k = 0; k < loud.length; k += 2) loud.writeInt16LE(k % 4 ? 6000 : -6000, k);
+    await createSpitchHausaTranscriber({ key: 'k', fetchImpl })(loud);
+    expect(hausa).toContain('Tinubu');
+    expect(`${terms} ${hausa}`).not.toMatch(/Plateau|Filato|Mutfwang|Jos/);
   });
 
   it('offers no opt-out for a hidden number, which could not be recorded', () => {

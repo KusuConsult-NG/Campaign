@@ -194,18 +194,6 @@ post_deploy_call() {
   dc exec -T api node apps/api/dist/voice-local/post-deploy-call.js
 }
 
-# What callers are told, compared with the official records in this release
-# (scripts/check-live-facts.js): the greeting, the instructions, the documents,
-# the FAQs and the search index. A deploy brings new records but does not write
-# them into the database, so old facts could go on being told. It only warns:
-# old words are no reason to take the line down. It changes nothing.
-check_live_facts() {
-  say "Checking that callers are told what the official records say"
-  dc exec -T api node scripts/check-live-facts.js \
-    || say "WARNING: not everything callers are told matches the official records (see above). The deploy itself is fine."
-  return 0
-}
-
 # Put the previous release back after a new one failed, and fail the deploy.
 # $1: what is recorded in the release log; $2: what the new release did.
 put_previous_back() {

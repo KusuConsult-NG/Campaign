@@ -68,7 +68,9 @@ exten => s,1,NoOp(Inbound from Alphatech: caller=${CALLERID(num)} dialled=${EXTE
  ; message — not left to the model remembering to look them up. The answer
  ; travels as X- headers, which ElevenLabs turns into {{sip_...}} variables.
  ; At most a few seconds; no answer at all and the call goes on as before.
- same => n(elevenlabs),Set(CI=)
+ ; No backup line (BACKUP_LINE=0): the caller is told, never sent to an agent.
+ same => n(elevenlabs),GotoIf($["${BACKUP_LINE}" = "0"]?nobackup)
+ same => n,Set(CI=)
  same => n,GotoIf($["${SIP_BRIDGE_SECRET}" = ""]?dial)
  same => n,Set(CURLOPT(conntimeout)=2)
  same => n,Set(CURLOPT(httptimeout)=3)
@@ -86,6 +88,10 @@ exten => s,1,NoOp(Inbound from Alphatech: caller=${CALLERID(num)} dialled=${EXTE
  same => n,NoOp(ElevenLabs leg ended: DIALSTATUS=${DIALSTATUS} HANGUPCAUSE=${HANGUPCAUSE})
  ; If the AI could not be reached, the caller is told rather than dropped.
  same => n,ExecIf($["${DIALSTATUS}" != "ANSWER"]?Playback(${FALLBACK_SOUND}))
+ same => n,Hangup()
+
+ same => n(nobackup),Answer()
+ same => n,Playback(${FALLBACK_SOUND})
  same => n,Hangup()
 
  ; Hard ceiling reached with the waiting room switched off (QUEUE_MAX_CALLS=0):
