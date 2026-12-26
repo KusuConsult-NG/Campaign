@@ -29,3 +29,48 @@ net.Socket.prototype.connect = function (...args) {
   process.nextTick(() => this.destroy(new Error(`The microphone test may not connect to ${host}`)));
   return this;
 };
+
+/**
+ * A home router that answers only some address lookups stopped a real test
+ * (Deepgram "did not connect within 5 s"). For the three services, a lookup that
+ * fails or takes over a second is asked of public DNS servers instead, and the
+ * last good answer is kept. Certificates are still checked as always.
+ */
+const dns = require('dns');
+const systemLookup = dns.lookup;
+const publicDns = new dns.Resolver({ timeout: 1500, tries: 2 });
+publicDns.setServers(['1.1.1.1', '8.8.8.8']);
+const known = new Map();
+dns.lookup = function (hostname, options, callback) {
+  if (typeof options === 'function') { callback = options; options = {}; }
+  if (typeof options === 'number') options = { family: options };
+  const host = String(hostname).toLowerCase();
+  if (!ALLOWED.has(host)) return systemLookup.call(dns, hostname, options, callback);
+  let answered = false;
+  const answer = (addresses) => {
+    if (answered) return;
+    answered = true;
+    clearTimeout(slow);
+    known.set(host, addresses);
+    if (options?.all) callback(null, addresses);
+    else callback(null, addresses[0].address, addresses[0].family);
+  };
+  let asked = false;
+  const askPublic = () => {
+    if (asked || answered) return;
+    asked = true;
+    publicDns.resolve4(host, (err, list) => {
+      if (answered) return;
+      if (!err && list.length) return answer(list.map((address) => ({ address, family: 4 })));
+      if (known.has(host)) return answer(known.get(host));
+      answered = true;
+      callback(Object.assign(new Error(`This Mac could not find the address of ${host}`), { code: 'ENOTFOUND', hostname }));
+    });
+  };
+  const slow = setTimeout(askPublic, 1000);
+  systemLookup.call(dns, hostname, { all: true, family: 4 }, (err, addresses) => {
+    if (!err && addresses.length) return answer(addresses);
+    clearTimeout(slow);
+    askPublic();
+  });
+};

@@ -40,6 +40,12 @@ describe('the bridge dialplan', () => {
     });
   });
 
+  it('sends no caller to an agent when there is no backup line', () => {
+    const backup = code.slice(code.indexOf('same => n(elevenlabs)'));
+    expect(backup).toMatch(/^same => n\(elevenlabs\),GotoIf\(\$\["\$\{BACKUP_LINE\}" = "0"\]\?nobackup\)/);
+    expect(backup.split('n(nobackup)')[1].split('Hangup()')[0]).toMatch(/Playback\(\$\{FALLBACK_SOUND\}\)/);
+  });
+
   it('puts no jitter buffer between the caller and the voice line', () => {
     const from = code.indexOf('/api/voice-local/register');
     const to = code.indexOf('Dial(AudioSocket/');

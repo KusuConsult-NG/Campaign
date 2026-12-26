@@ -239,8 +239,9 @@ export class CallbackDispatcherService implements OnModuleInit, OnModuleDestroy 
       // or switching this on would ring the whole backlog in one evening.
       if (!ringsItself(row)) continue;
 
-      // Our own line rings one citizen at a time: this one is rung on a later sweep, with no attempt used up.
-      if (outgoingCalls.busy()) continue;
+      // One callback at a time: this one is rung on a later sweep, with no attempt used up.
+      // Campaign calls do not hold it back: the bridge rings callbacks before them.
+      if (outgoingCalls.busy({ excludeOutreach: true })) continue;
       // Nor while the phone bridge is not asking for calls (a restart, an update): a promise must not run
       // out of attempts on a phone that never rang.
       if (outgoingCalls.enabled() && !outgoingCalls.ready()) continue;

@@ -28,6 +28,13 @@ export const CAMPAIGN_LINE_FACTS: readonly string[] = [
   'Transport: the federal government has a programme to convert vehicles to compressed natural gas, CNG, which it says will lower transport costs.',
 ];
 
+/**
+ * Words speech recognition is told to expect on this line, in place of the inherited contact centre's. Kept short:
+ * on that line, a long list put its words into ordinary speech. NOT measured on campaign calls yet; check it on a
+ * recording (replay.js --hear) before adding any.
+ */
+export const CAMPAIGN_LINE_WORDS: readonly string[] = ['Tinubu', 'NELFUND', 'CNG', 'Hausa', 'Yoruba', 'Igbo', 'Pidgin'];
+
 export const CAMPAIGN_LINE_WELCOME = 'What would you like to ask, or tell the campaign?';
 
 export function campaignLineDisclosure(name: string): string {

@@ -1,4 +1,5 @@
 import { localLineRecognitionTerms } from '../agent-tools/plateau-vocabulary';
+import { CAMPAIGN_LINE_WORDS, campaignLineName } from '../campaign-line/campaign-line';
 import WebSocket from 'ws';
 import { deepgramListenUrl } from '../telephony/voice-ai.service';
 import { FRAME_BYTES, FRAME_MS, SAMPLE_RATE } from './audiosocket';
@@ -69,7 +70,7 @@ export function deepgramUrl(language: SttLanguage = 'en'): string {
     const boostKey = model.startsWith('nova-3') ? 'keyterm' : 'keywords';
     // A short, measured list: boosting community names put them into ordinary
     // speech (plateau-vocabulary.ts, localLineRecognitionTerms).
-    for (const word of localLineRecognitionTerms()) {
+    for (const word of campaignLineName() ? CAMPAIGN_LINE_WORDS : localLineRecognitionTerms()) {
       params.append(boostKey, boostKey === 'keywords' ? `${word}:2` : word);
     }
   }
@@ -269,7 +270,7 @@ export function createSpitchTurnTranscriber(
     const wav = wavFile(trimmed, 1);
     const form = new FormData();
     form.set('language', language);
-    const specialWords = opts?.specialWords ?? (language === 'ha' ? HAUSA_SPECIAL_WORDS : undefined);
+    const specialWords = opts?.specialWords ?? (language !== 'ha' ? undefined : campaignLineName() ? CAMPAIGN_LINE_WORDS.join(',') : HAUSA_SPECIAL_WORDS);
     if (specialWords) form.set('special_words', specialWords);
     form.set('content', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'turn.wav');
 

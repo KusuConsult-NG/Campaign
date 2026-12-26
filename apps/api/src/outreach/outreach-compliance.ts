@@ -75,11 +75,14 @@ export function checkQuietHours(
   return { allowed: true, localHour: hour, localDay: day };
 }
 
+/** Highest hourly limit a campaign may set (10 lines of ~90 s calls is roughly 400 an hour). */
+export const MAX_CALLS_PER_HOUR = 2000;
+
 /**
  * Checks whether the campaign has remaining hourly budget.
  */
 export function checkHourlyRateLimit(callsInLastHour: number, maxCallsPerHour: number): { allowed: boolean; remaining: number } {
-  const limit = Math.max(1, Math.min(500, Math.floor(maxCallsPerHour || 30)));
+  const limit = Math.max(1, Math.min(MAX_CALLS_PER_HOUR, Math.floor(maxCallsPerHour || 30)));
   const remaining = Math.max(0, limit - Math.max(0, callsInLastHour));
   return { allowed: remaining > 0, remaining };
 }

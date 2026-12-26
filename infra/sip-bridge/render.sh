@@ -13,6 +13,16 @@ if [ -z "${ALPHATECH_IP:-}" ] && [ -n "${ALPHATECH_HOST:-}" ]; then
   ALPHATECH_IP="$(getent ahostsv4 "$ALPHATECH_HOST" | awk 'NR==1{print $1}')"
 fi
 export ALPHATECH_IP
+# No ElevenLabs password = no backup line: a call the voice line cannot take, or
+# drops, hears FALLBACK_SOUND instead of another service's agent.
+BACKUP_LINE=1
+if [ -z "${ELEVENLABS_SIP_PASSWORD:-}" ]; then
+  [ "${LOCAL_VOICE:-0}" = "1" ] || { echo "bridge.env: ELEVENLABS_SIP_PASSWORD is empty and LOCAL_VOICE is not 1, so nothing could answer a call"; exit 1; }
+  BACKUP_LINE=0
+  ELEVENLABS_SIP_HOST=backup-line.invalid ELEVENLABS_SIP_USERNAME=none ELEVENLABS_SIP_PASSWORD=none
+  echo "==> No backup line (ELEVENLABS_SIP_PASSWORD is empty)"
+fi
+export BACKUP_LINE ELEVENLABS_SIP_HOST ELEVENLABS_SIP_USERNAME ELEVENLABS_SIP_PASSWORD
 for v in ALPHATECH_HOST ALPHATECH_IP ALPHATECH_EXTENSION ALPHATECH_PASSWORD ELEVENLABS_SIP_HOST \
          ELEVENLABS_SIP_USERNAME ELEVENLABS_SIP_PASSWORD TOLLFREE_E164; do
   [ -n "${!v:-}" ] || { echo "bridge.env: $v is empty"; exit 1; }
@@ -59,7 +69,7 @@ export LOCAL_VOICE LOCAL_VOICE_SECRET API_PORT AUDIOSOCKET_PORT MAX_CONCURRENT_C
 echo "==> Rendering configuration (public IP ${PUBLIC_IP})"
 # EVERY ${...} a template uses must be listed: one left out is not filled in,
 # and Asterisk reads the literal text (an empty secret check, an unknown URL).
-VARS='${PUBLIC_IP} ${ALPHATECH_HOST} ${ALPHATECH_IP} ${ALPHATECH_EXTENSION} ${ALPHATECH_PASSWORD} ${ELEVENLABS_SIP_HOST} ${ELEVENLABS_SIP_USERNAME} ${ELEVENLABS_SIP_PASSWORD} ${TOLLFREE_E164} ${FALLBACK_SOUND} ${INTRO_SOUND} ${LOCAL_VOICE} ${LOCAL_VOICE_SECRET} ${API_PORT} ${AUDIOSOCKET_PORT} ${MAX_CONCURRENT_CALLS} ${SIP_BRIDGE_SECRET} ${BRIDGE_API_URL} ${QUEUE_MAX_CALLS} ${QUEUE_MAX_WAIT} ${QUEUE_SOUNDS}'
+VARS='${PUBLIC_IP} ${ALPHATECH_HOST} ${ALPHATECH_IP} ${ALPHATECH_EXTENSION} ${ALPHATECH_PASSWORD} ${ELEVENLABS_SIP_HOST} ${ELEVENLABS_SIP_USERNAME} ${ELEVENLABS_SIP_PASSWORD} ${TOLLFREE_E164} ${FALLBACK_SOUND} ${INTRO_SOUND} ${LOCAL_VOICE} ${LOCAL_VOICE_SECRET} ${API_PORT} ${AUDIOSOCKET_PORT} ${MAX_CONCURRENT_CALLS} ${SIP_BRIDGE_SECRET} ${BRIDGE_API_URL} ${QUEUE_MAX_CALLS} ${QUEUE_MAX_WAIT} ${QUEUE_SOUNDS} ${BACKUP_LINE}'
 mkdir -p "$out"
 for f in pjsip extensions rtp modules; do
   envsubst "$VARS" < "templates/${f}.conf.template" > "${out}/${f}.conf"

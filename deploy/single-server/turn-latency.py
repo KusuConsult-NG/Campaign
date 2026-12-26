@@ -3,7 +3,7 @@
 
 Reads only; changes nothing. On the server, for the running release and the saved logs of earlier ones:
 
-  cd /opt/customer-assistant/deploy/single-server
+  cd /opt/campaign/deploy/single-server
   { zcat logs/*-api.log.gz; sudo docker logs ace-api-1 2>&1; } | python3 turn-latency.py
 
 Per reply (voice_local_turn) it adds the lookups (voice_local_tool) and the line's own
