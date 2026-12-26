@@ -17,14 +17,15 @@ import type { AuthUser } from '@ace/shared-types';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
-import { outgoingCalls } from '../telephony/outgoing-calls';
+import { maxAtOnce, outgoingCalls, reserveLines } from '../telephony/outgoing-calls';
 import {
   checkQuietHours,
   DEFAULT_ALLOWED_DAYS,
   DEFAULT_QUIET_HOURS_END,
   DEFAULT_QUIET_HOURS_START,
+  MAX_CALLS_PER_HOUR,
 } from './outreach-compliance';
-import { outreachAutoDialEnabled, OutreachDispatcherService } from './outreach-dispatcher.service';
+import { IMPORT_BATCH_LIMIT, outreachAutoDialEnabled, retryAfterMs, OutreachDispatcherService } from './outreach-dispatcher.service';
 import { DEFAULT_OUTREACH_TALKING_POINTS, OUTREACH_LANGUAGE_QUESTION, sanitizeScriptConfig } from './outreach-script';
 
 @Controller('outreach')
@@ -57,6 +58,13 @@ export class OutreachController {
         pipelineEnabled: outgoingCalls.enabled(),
         bridgeReady: outgoingCalls.ready(),
         autoDialEnabled: outreachAutoDialEnabled(),
+        maxAtOnce: maxAtOnce(),
+        reserveLines: reserveLines(),
+        activeCalls: outgoingCalls.activeOutreach(),
+        waitingCalls: outgoingCalls.waitingOutreach(),
+        importBatchLimit: IMPORT_BATCH_LIMIT,
+        maxCallsPerHour: MAX_CALLS_PER_HOUR,
+        retryAfterMinutes: Math.round(retryAfterMs() / 60_000),
       },
     };
   }
@@ -117,7 +125,7 @@ export class OutreachController {
         organizationId: req.user.organizationId,
         name,
         status: 'DRAFT',
-        maxCallsPerHour: Math.max(1, Math.min(500, Number(body.maxCallsPerHour ?? 30))),
+        maxCallsPerHour: Math.max(1, Math.min(MAX_CALLS_PER_HOUR, Number(body.maxCallsPerHour ?? 30))),
         maxAttempts: Math.max(1, Math.min(3, Number(body.maxAttempts ?? 2))),
         quietHoursStart,
         quietHoursEnd,
@@ -165,7 +173,7 @@ export class OutreachController {
     const data: Record<string, unknown> = {};
     if (body.name !== undefined) data.name = String(body.name).trim();
     if (body.status !== undefined) data.status = body.status;
-    if (body.maxCallsPerHour !== undefined) data.maxCallsPerHour = Math.max(1, Math.min(500, Number(body.maxCallsPerHour)));
+    if (body.maxCallsPerHour !== undefined) data.maxCallsPerHour = Math.max(1, Math.min(MAX_CALLS_PER_HOUR, Number(body.maxCallsPerHour)));
     if (body.maxAttempts !== undefined) data.maxAttempts = Math.max(1, Math.min(3, Number(body.maxAttempts)));
     if (body.quietHoursStart !== undefined) data.quietHoursStart = Math.max(7, Math.min(20, Number(body.quietHoursStart)));
     if (body.quietHoursEnd !== undefined) data.quietHoursEnd = Math.max(8, Math.min(21, Number(body.quietHoursEnd)));

@@ -1776,6 +1776,7 @@ model OutreachRecipient {
 
   @@unique([campaignId, phoneNumber])
   @@index([campaignId, status, randomSeed])
+  @@index([campaignId, lastCalledAt])
   @@index([organizationId, lastCallSid])
   @@map("outreach_recipients")
 }

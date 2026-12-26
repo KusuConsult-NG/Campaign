@@ -66,6 +66,21 @@ const DIAL_LIMIT_MS = 2 * 60_000;
 /** A call nobody could place for this long is reported as not placed rather than rung out of the blue later. */
 const QUEUE_LIMIT_MS = 10 * 60_000;
 
+/**
+ * Citizens rung or on the line at once. 1 (the default) is the original "one at a time".
+ * Raise only up to what the carrier trunk, Spitch tier, OpenAI and Deepgram limits allow.
+ */
+export function maxAtOnce(): number {
+  const n = Math.floor(Number(process.env.OUTGOING_MAX_AT_ONCE ?? 1));
+  return Number.isFinite(n) ? Math.max(1, Math.min(100, n)) : 1;
+}
+
+/** Lines always kept free for citizens calling in (default 1). */
+export function reserveLines(): number {
+  const n = Math.floor(Number(process.env.OUTGOING_RESERVE_LINES ?? 1));
+  return Number.isFinite(n) ? Math.max(0, Math.min(50, n)) : 1;
+}
+
 /** Asterisk's DIALSTATUS for a call that was not answered ([outgoing] in extensions.conf). */
 function statusFor(reason: string): 'NO_ANSWER' | 'BUSY' | 'FAILED' {
   if (reason === 'NOANSWER') return 'NO_ANSWER';
@@ -136,14 +151,32 @@ class OutgoingCalls {
     return !!callSid?.startsWith('local-') && this.calls.has(callSid.slice('local-'.length));
   }
 
-  /** A call is waiting to be placed or being rung, or a citizen we rang is on the line. */
-  busy(): boolean {
-    return this.enabled() && this.calls.size > 0;
+  /**
+   * A call is waiting to be placed or being rung, or a citizen we rang is on the line.
+   * `excludeOutreach`: only callbacks and calls from staff count, so a running
+   * campaign never stops a promised callback from being booked.
+   */
+  busy(opts?: { excludeOutreach?: boolean }): boolean {
+    if (!this.enabled()) return false;
+    if (!opts?.excludeOutreach) return this.calls.size > 0;
+    return [...this.calls.values()].some((c) => !c.outreach);
+  }
+
+  /** Campaign calls requested and not yet collected by the bridge. */
+  waitingOutreach(): number {
+    return [...this.calls.values()].filter((c) => c.outreach && !c.dialledAt).length;
+  }
+
+  /** Campaign calls being rung or spoken on now. */
+  activeOutreach(): number {
+    return [...this.calls.values()].filter((c) => c.outreach && c.dialledAt).length;
   }
 
   /**
-   * The bridge's question. One citizen is rung at a time, and only while at
-   * least two lines are free: the last one is for somebody calling in.
+   * The bridge's question. At most `OUTGOING_MAX_AT_ONCE` citizens (default 1)
+   * are rung or on the line at once, one handed over per question (every 2 s),
+   * and only while `OUTGOING_RESERVE_LINES` lines (default 1) stay free for
+   * somebody calling in. Callbacks and staff calls go before campaign calls.
    */
   next(maxCalls: number, liveCalls: number): OutgoingCall | null {
     const now = Date.now();
@@ -153,9 +186,12 @@ class OutgoingCalls {
       else if (!c.dialledAt && now - c.requestedAt > QUEUE_LIMIT_MS) void this.close(c.uuid, 'FAILED', 'no line was free for ten minutes');
     }
     const all = [...this.calls.values()];
-    if (all.some((c) => c.dialledAt)) return null;
-    if (liveCalls + 2 > maxCalls) return null;
-    const call = all[0];
+    const outstanding = all.filter((c) => c.dialledAt);
+    if (outstanding.length >= maxAtOnce()) return null;
+    // Answered calls are already in liveCalls; ringing ones will be if they answer.
+    const ringing = outstanding.filter((c) => !c.answeredAt).length;
+    if (liveCalls + ringing + 1 + reserveLines() > maxCalls) return null;
+    const call = all.find((c) => !c.dialledAt && !c.outreach) ?? all.find((c) => !c.dialledAt);
     if (!call) return null;
     call.dialledAt = now;
     return call;
