@@ -33,6 +33,8 @@ export interface OutgoingWords {
   message: string;
   /** Their name: never written to the speech cache. */
   personal: string[];
+  /** A call back from the campaign's line: the note taken when they asked for it. */
+  about?: string;
 }
 
 export interface OutgoingOutreach {

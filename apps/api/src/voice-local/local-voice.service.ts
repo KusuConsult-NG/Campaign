@@ -1,6 +1,8 @@
 import { QUEUE_CALLBACK_REASON } from '../telephony/callback-opening';
 import { outgoingCalls, type OutgoingOutreach, type OutgoingWords } from '../telephony/outgoing-calls';
-import { classifyOutreachTranscript } from '../outreach/outreach-script';
+import { CAMPAIGN_LINE_WELCOME, campaignLineName, campaignLineOpening, campaignLinePrompt } from '../campaign-line/campaign-line';
+import { timeOfDayGreeting } from '../agent-tools/agent-tool-catalog';
+import { classifyOutreachTranscript, OUTREACH_LANGUAGE_QUESTION } from '../outreach/outreach-script';
 import { HAUSA_WELCOME_FILE, hausaWelcomeRecording } from './hausa-welcome';
 import { recordFailover, recordSystemEvent } from '../monitoring/system-events';
 import { callFlags } from './call-quality';
@@ -50,7 +52,8 @@ import {
 } from './tts';
 import { TtsCache } from './tts-cache';
 import { clipCheckFromEnv, type ClipCheck } from './speech-check';
-import { END_CALL_TOOL, localToolDefinitions, RECORD_OPT_OUT_TOOL, runLocalTool, SET_CALL_LANGUAGE_TOOL } from './voice-tools';
+import { LANGUAGE_QUESTION } from './call-setup';
+import { campaignLineTools, END_CALL_TOOL, localToolDefinitions, RECORD_OPT_OUT_TOOL, runLocalTool, SET_CALL_LANGUAGE_TOOL } from './voice-tools';
 import { VoiceSession, type Outcome } from './voice-session';
 
 /**
@@ -170,6 +173,7 @@ export class LocalVoiceService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     if (!LocalVoiceService.enabled() || process.env.NODE_ENV === 'test') return;
+    if (!campaignLineName()) this.log.error('campaign_line_not_named: set CAMPAIGN_LINE_NAME, or incoming callers hear the inherited contact-centre script');
     this.listen();
   }
 
@@ -484,7 +488,17 @@ export class LocalVoiceService implements OnModuleInit, OnModuleDestroy {
     const short = shortReturningOpeningEnabled() ? returningOpening(agentOrg, persona, welcome, { askLanguage }) : null;
     const outreach = reg.outgoing?.outreach ?? null;
     const outgoing = reg.outgoing && !outreach ? outgoingSetup(agentOrg, reg.outgoing.words, now, { askLanguage }) : null;
+    // Somebody rang the campaign's line, or asked it for the call back this is.
+    const campaign = outreach ? null : campaignLineName();
+    const callback = campaign ? reg.outgoing?.words ?? null : null;
+    const campaignLanguageQuestion = spitchHausaSttEnabled() ? OUTREACH_LANGUAGE_QUESTION : LANGUAGE_QUESTION;
+    const campaignCanOptOut = !!campaign && /^\+?[0-9]{10,15}$/.test(reg.callerNumber);
     const opening =
+      (campaign
+        ? callback
+          ? `${callback.hello} ${askLanguage ? campaignLanguageQuestion : callback.message}`
+          : campaignLineOpening(campaign, timeOfDayGreeting(org.timezone, now), askLanguage ? campaignLanguageQuestion : CAMPAIGN_LINE_WELCOME)
+        : undefined) ??
       outreach?.opening ??
       outgoing?.opening ??
       short ??
@@ -527,7 +541,9 @@ export class LocalVoiceService implements OnModuleInit, OnModuleDestroy {
         governorVoice,
         llm: (m, t, s, u) => this.llm(m, t, s, fetch, u),
         warm: this.warmLlm,
-        tools: outreach
+        tools: campaign
+          ? campaignLineTools({ canOptOut: campaignCanOptOut })
+          : outreach
           ? [SET_CALL_LANGUAGE_TOOL, RECORD_OPT_OUT_TOOL, END_CALL_TOOL]
           : localToolDefinitions({ contactCentre: isPlateauStateOrg(agentOrg) }),
         runTool: (name, args) => runLocalTool(this.tools, name, args, { organizationId: reg.organizationId, callerNumber, conversationId }),
@@ -535,15 +551,37 @@ export class LocalVoiceService implements OnModuleInit, OnModuleDestroy {
         smartTurn: this.smartTurn,
       },
       {
-        systemPrompt: outreach ? outreach.systemPrompt : outgoing ? `${systemPrompt}\n\n${outgoing.rule}` : systemPrompt,
+        systemPrompt: campaign ? campaignLinePrompt(campaign, { canOptOut: campaignCanOptOut, ...(callback ? { callback } : {}) }) : outreach ? outreach.systemPrompt : outgoing ? `${systemPrompt}\n\n${outgoing.rule}` : systemPrompt,
         opening,
         // The words the script gives when there is no name to say are not a name.
         personal: [/^(?:not )?on file\b/.test(vars.sip_callername ?? '') ? '' : vars.sip_callername, ...(reg.outgoing?.words?.personal ?? [])].filter(Boolean) as string[],
-        nameOnFile: !!outreach || !!outgoing || vars.sip_callerstatus === 'returning' || vars.sip_callerstatus === 'partial',
+        nameOnFile: !!campaign || !!outreach || !!outgoing || vars.sip_callerstatus === 'returning' || vars.sip_callerstatus === 'partial',
         askLanguage,
         callerGender,
-        welcome: outreach?.firstMessage ?? outgoing?.message ?? welcome,
-        greetedByName: !outreach && !outgoing && short !== null,
+        welcome: campaign ? callback?.message ?? CAMPAIGN_LINE_WELCOME : outreach?.firstMessage ?? outgoing?.message ?? welcome,
+        greetedByName: !campaign && !outreach && !outgoing && short !== null,
+        ...(campaign
+          ? {
+              campaignLine: campaign,
+              languageQuestion: campaignLanguageQuestion,
+              ...(campaignCanOptOut
+                ? {
+                    onOptOut: async (reason: string) => {
+                      const phoneNumber = normalizePhoneNumber(callerNumber);
+                      await prisma.doNotCallEntry.upsert({
+                        where: { organizationId_phoneNumber: { organizationId: reg.organizationId, phoneNumber } },
+                        create: { organizationId: reg.organizationId, phoneNumber, source: 'voice_opt_out', reason: reason.slice(0, 240) },
+                        update: { source: 'voice_opt_out', reason: reason.slice(0, 240) },
+                      });
+                      await prisma.callbackRequest.updateMany({
+                        where: { organizationId: reg.organizationId, phoneNumber: { in: phoneNumberVariants(callerNumber) }, status: { in: ['PENDING', 'DUE', 'IN_PROGRESS'] } },
+                        data: { status: 'CANCELLED', failureReason: 'They asked never to be called again.' },
+                      });
+                    },
+                  }
+                : {}),
+            }
+          : {}),
         ...(outreach
           ? {
               outgoingMessage: outreach.firstMessage,

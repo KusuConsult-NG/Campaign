@@ -141,7 +141,7 @@ it('an office profile gives all its services', () => {
 });
 
 describe('one rule for how much to say', () => {
-  const org = { name: 'Plateau State Government Citizen Contact Centre', slug: 'plaschema', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any;
+  const org = { name: 'citizen contact line', slug: 'plaschema', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any;
   const local = (o: any) => callSystemPrompt(o, TEAM_PERSONAS.nanpan as any, {} as any, new Date('2026-12-23T09:00:00Z'));
   it.each([
     ['the agency script', () => agentPromptFor(org)],

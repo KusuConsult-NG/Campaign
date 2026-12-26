@@ -14,7 +14,7 @@ import { TtsCache } from '../src/voice-local/tts-cache';
  * told them apart, so a person picks the take and it becomes what calls play.
  */
 const LINES = ['morning', 'afternoon', 'evening'].map(
-  (p) => `Good ${p}, and welcome to the Plateau State Government Citizen Contact Centre. Our virtual assistant will help you now.`,
+  (p) => `Good ${p}, and welcome to our citizen contact line. Our virtual assistant will help you now.`,
 );
 
 class Engine implements SpeechEngine {

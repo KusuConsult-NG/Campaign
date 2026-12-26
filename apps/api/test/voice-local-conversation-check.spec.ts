@@ -9,7 +9,7 @@ import { offersMore, HAUSA, asksInSentence, describeRequest, diagnoseRefusal, ru
 import type { ChatMessage, LlmEvent } from '../src/voice-local/llm';
 
 const org: any = {
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plaschema',
   timezone: 'Africa/Lagos',
   welcomeMessage: '<governor>{greeting}, and welcome. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. How may I help you today?',

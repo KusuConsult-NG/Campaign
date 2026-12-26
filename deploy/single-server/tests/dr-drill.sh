@@ -74,7 +74,7 @@ Q() { docker exec -i drill-api curl -fsS -H "api-key: drill-qdrant-key" -H 'Cont
 counts() {
   echo "  citizens: $(docker exec drill-postgres psql -U ace -d ace -tAc 'select count(*) from citizens' 2>/dev/null || echo none)"
   echo "  tickets:  $(docker exec drill-postgres psql -U ace -d ace -tAc "select count(*)||' (refs '||min(ref)||'..'||max(ref)||')' from tickets" 2>/dev/null || echo none)"
-  for c in org_plateau org_demo; do echo "  qdrant $c: $(Q -X POST http://qdrant:6333/collections/$c/points/count -d '{}' 2>/dev/null | sed -n 's/.*"count":\([0-9]*\).*/\1/p') points"; done
+  for c in org_primary org_demo; do echo "  qdrant $c: $(Q -X POST http://qdrant:6333/collections/$c/points/count -d '{}' 2>/dev/null | sed -n 's/.*"count":\([0-9]*\).*/\1/p') points"; done
   # The voice cache is not backed up (it rebuilds itself): counted apart, so the comparison is of what must survive.
   echo "  files:    $(docker exec drill-api sh -c 'ls /data/files | grep -v "^tts-cache$" | wc -l') ($(docker exec drill-api sh -c 'cat /data/files/recording-7.wav 2>/dev/null | md5sum | cut -c1-12'))"
 }
@@ -87,9 +87,9 @@ create table tickets (id serial primary key, ref text unique, citizen int refere
 insert into citizens (phone, name, lga) select '+234803' || lpad(g::text, 7, '0'), 'Citizen ' || g, 'Jos South' from generate_series(1, 200) g;
 insert into tickets (ref, citizen, summary) select 'PLT-' || lpad(g::text, 5, '0'), 1 + (g % 200), 'Broken borehole ' || g from generate_series(1, 545) g;
 SQL
-for c in org_plateau org_demo; do
+for c in org_primary org_demo; do
   Q -X PUT http://qdrant:6333/collections/$c -d '{"vectors":{"size":8,"distance":"Cosine"}}' >/dev/null
-  pts=$(python3 -c "import json,random;random.seed(1);print(json.dumps({'points':[{'id':i,'vector':[random.random() for _ in range(8)],'payload':{'chunk':i}} for i in range(1,370 if '$c'=='org_plateau' else 12)]}))")
+  pts=$(python3 -c "import json,random;random.seed(1);print(json.dumps({'points':[{'id':i,'vector':[random.random() for _ in range(8)],'payload':{'chunk':i}} for i in range(1,370 if '$c'=='org_primary' else 12)]}))")
   echo "$pts" | Q -X PUT "http://qdrant:6333/collections/$c/points?wait=true" -d @- >/dev/null
 done
 docker exec drill-api sh -c 'for i in $(seq 1 10); do head -c 20000 /dev/urandom > /data/files/recording-$i.wav; done'

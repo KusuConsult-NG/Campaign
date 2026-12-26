@@ -6,6 +6,7 @@ import { recordingPlayable } from '../common/call-recording';
 import { WebhookDispatcherService } from '../webhooks/webhook-dispatcher.service';
 import { WorkflowTriggerService } from '../workflows/workflow-trigger.service';
 import { outgoingCalls, type OutgoingWords } from './outgoing-calls';
+import { campaignLineName } from '../campaign-line/campaign-line';
 import { SipTrunkOriginationService } from './sip-trunk-origination.service';
 import { outboundLineFor, INFOBIP_RETIRED_REASON } from './outbound-line';
 import { TelephonyFactory } from '@ace/telephony-sdk';
@@ -651,6 +652,14 @@ export class TelephonyService {
     // most for a State toll-free already in service: it cannot be handed to
     // Twilio, and without this a promised callback could never be placed on
     // the only number the agency publishes.
+    // The campaign's line rings only people who rang it and asked (placeOne has checked), and only on the voice line,
+    // which gives the AI disclosure and records an opt-out. The backup agent and the other carriers do neither.
+    if (campaignLineName() && (!context?.words || !outgoingCalls.enabled() || resolvedProvider !== TelephonyProviderType.SIP_TRUNK)) {
+      throw new BadRequestException(
+        'This campaign line only calls back people who rang it and asked for a call, through its own voice line (LOCAL_VOICE_PIPELINE=1 and a SIP trunk).',
+      );
+    }
+
     if (resolvedProvider === TelephonyProviderType.SIP_TRUNK) {
       // The voice line that answers the agency's calls places them too, in the same Spitch voice (owner, 22 Dec 2026).
       // ElevenLabs is used only where that line is switched off; when it cannot place the call, the call is refused

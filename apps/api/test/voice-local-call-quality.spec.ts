@@ -11,11 +11,11 @@ const u = (message: string): TranscriptTurn => ({ role: 'user', message, atSecs:
 
 /** Call 95994c45 (1 Dec 2026), from its stored transcript: the turns that went wrong. */
 const PICTDA: TranscriptTurn[] = [
-  a('Good evening, and welcome to the Plateau State Government Citizen Contact Centre. Which language would you prefer: English, Hausa, or Pidgin?'),
+  a('Good evening, and welcome to our citizen contact line. Which language would you prefer: English, Hausa, or Pidgin?'),
   u('English.'),
   a('Welcome back, Dattong. Are you still calling from PRTV, Riyom ward, Jos South?'),
   u('Yes.'),
-  a('Thank you for confirming that, sir. Now, how may the Plateau State Government assist you today?'),
+  a('Thank you for confirming that, sir. Now, how may we assist you today?'),
   u('Who eats that tongue in the government?'),
   a('Sir, I don\'t have any information about "who eats that tongue" in the Plateau State Government records. Would you like me to arrange for a desk officer to call you back?', [{ name: 'search-knowledge', arguments: '{"query":"who eats that tongue"}' }]),
   u('Pidgin. Pidgin. Pigga. Plateau said ICT Development Agency.'),

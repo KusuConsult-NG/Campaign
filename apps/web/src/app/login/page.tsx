@@ -111,7 +111,7 @@ export default function LoginPage() {
               Customer Care Platform
             </h1>
             <p className="text-xs font-semibold text-brand-400">
-              Plateau State Government
+              Campaign Outreach
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function LoginPage() {
         </div>
         
         <div className="relative z-10 text-sm text-slate-400">
-          © 2026 Plateau State Government. All rights reserved.
+          © 2026 Campaign Outreach. All rights reserved.
         </div>
       </div>
       
@@ -279,7 +279,7 @@ export default function LoginPage() {
           )}
 
           <div className="text-center text-sm text-slate-600 dark:text-slate-400">
-            Citizen Care Portal &bull; Plateau State Government
+            Citizen Care Portal &bull; Campaign Outreach
           </div>
         </div>
       </div>

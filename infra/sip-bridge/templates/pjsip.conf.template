@@ -11,7 +11,7 @@
 
 [global]
 type = global
-user_agent = PlateauCitizenCare-Bridge
+user_agent = Campaign-Bridge
 
 ; Alphatech speaks UDP; ElevenLabs wants TCP (UDP is test-only there).
 [transport-udp]

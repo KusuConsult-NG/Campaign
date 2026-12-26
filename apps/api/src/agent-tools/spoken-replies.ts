@@ -57,7 +57,7 @@ export function reportRegisteredReply(ticketNumber: string, callerDisplayName?: 
     `Thank you for your patience. Your report has now been registered in our system. ` +
     `Your unique complaint reference number is ${spokenReference(ticketNumber)}. I repeat, ${spokenReference(ticketNumber)}. Please keep this number safe, as it will ` +
     `help you track the progress of your report and make subsequent enquiries. ` +
-    `${thanks} contacting the Plateau State Government Citizen Contact Centre. Your report has been recorded under ` +
+    `${thanks} contacting our citizen contact line. Your report has been recorded under ` +
     `reference number ${spokenReference(ticketNumber)}. We appreciate your contribution towards improving governance and ` +
     `public service delivery across Plateau State. Your voice matters, and we encourage you to continue using this ` +
     `platform to communicate your concerns, seek information and provide feedback on government services. ` +

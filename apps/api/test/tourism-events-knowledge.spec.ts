@@ -55,13 +55,13 @@ describe('December Tourism Month 2026 events', () => {
   it('tells the phone agent to search before ever saying it does not have something', () => {
     // A caller heard the whole lineup one evening and was told it was not
     // there the next morning: whether to search was left to the model.
-    const prompt = agentPromptFor({ name: 'Plateau State Government Citizen Contact Centre', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any);
+    const prompt = agentPromptFor({ name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any);
     expect(prompt).toContain('SEARCH EVERY TIME');
     expect(prompt).toMatch(/Never tell a caller something is not available[^\n]*unless search-knowledge was called for it in this call/);
   });
 
   it('tells the phone agent to give all of it, at once', () => {
-    const prompt = agentPromptFor({ name: 'Plateau State Government Citizen Contact Centre', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any);
+    const prompt = agentPromptFor({ name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any);
     expect(prompt).toContain('COMPLETE ANSWERS');
     expect(prompt).toMatch(/6 to 15 items: say how many, then name every one/);
   });

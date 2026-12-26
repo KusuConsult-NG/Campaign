@@ -61,6 +61,7 @@ export const ENV_SPECS: EnvSpec[] = [
   { key: 'SIP_BRIDGE_SECRET', required: false, description: 'Shared with the SIP bridge (infra/sip-bridge): lets it ask who is calling before the agent answers, so a profiled caller is welcomed back by name. Unset, every caller is greeted as new' },
   { key: 'STORAGE_DIR', required: false, description: 'Single-server deployment: a PERMANENT, backed-up directory for uploads and call recordings. Unset with no Supabase storage, production uploads are refused' },
   { key: 'STORAGE_LINK_SECRET', required: false, description: 'Signs the expiring links to files kept on this server (STORAGE_DIR). The single-server installer generates one; unset, links are signed with a key derived from JWT_SECRET' },
+  { key: 'CAMPAIGN_LINE_NAME', required: false, description: 'The registered campaign name, said at the start of every INCOMING call. Unset, callers hear the inherited contact-centre script. Does not allow outgoing calls' },
   { key: 'LOCAL_VOICE_PIPELINE', required: false, description: 'Set to 1 to answer calls on this server (Asterisk AudioSocket → Deepgram → model → Azure). Off, every call goes to the ElevenLabs agent as before' },
   { key: 'AZURE_SPEECH_KEY', required: false, description: 'Azure Speech key for the local voice line (Nigerian English voice); without it the local line falls back to ElevenLabs' },
   { key: 'AZURE_SPEECH_REGION', required: false, description: 'Azure Speech region of that key, e.g. westeurope or southafricanorth' },

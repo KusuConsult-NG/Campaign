@@ -261,7 +261,7 @@ describe('ElevenLabs agent provisioning', () => {
       await prisma.organization.update({
         where: { id: orgId },
         data: {
-          name: 'Plateau State Government Citizen Contact Centre',
+          name: 'citizen contact line',
           welcomeMessage: '<governor>{greeting}, and welcome. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. May I have your full name?',
         },
       });

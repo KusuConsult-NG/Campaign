@@ -11,7 +11,7 @@ import { readyReply, VoiceSession } from '../src/voice-local/voice-session';
 jest.setTimeout(20_000);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const PLACE = 'Welcome back, Steven. Are you still calling from Jos?';
-const HELP = 'Thank you for confirming that. Now, how may the Plateau State Government assist you today?';
+const HELP = 'Thank you for confirming that. Now, how may we assist you today?';
 
 describe('a plain yes to the place on file', () => {
   it.each(['Yes.', 'Yes, I am.', 'Yeah.', 'Yes, still.', "Yes, I'm still in Jos.", 'Yes, I am still calling from Jos.', 'Yes please.', "That's right."])('%s', (w) =>
@@ -36,7 +36,7 @@ describe('"Can you hear me?"', () => {
 
 it('the words play from disk', () => {
   const disk = [...assistantStaticLines({ name: 'Plateau State Government', slug: 'plateau-state-government', welcomeMessage: 'Hi.' } as any), ...scriptLines()];
-  for (const l of ['Thank you for confirming that.', 'Now, how may the Plateau State Government assist you today?', 'Yes, I can hear you clearly.', 'Please go ahead.']) expect(disk).toContain(pronounced(l));
+  for (const l of ['Thank you for confirming that.', 'Now, how may we assist you today?', 'Yes, I can hear you clearly.', 'Please go ahead.']) expect(disk).toContain(pronounced(l));
 });
 
 describe('on a call', () => {

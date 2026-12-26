@@ -25,6 +25,7 @@
  * in as organizationId — never read from the request body.
  */
 import { reportRegisteredReply, urgentReportReply, spokenReference } from './spoken-replies';
+import { campaignLineName, campaignLineOpening } from '../campaign-line/campaign-line';
 import { rotatePlateauAssistantName } from './plateau-name-rotation';
 import { speakableHonours } from './spoken-names';
 import { BadRequestException, HttpException, HttpStatus, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
@@ -53,6 +54,7 @@ import {
   dynamicVariablesFor,
   isPlateauStateOrg,
   pickPlateauMalePersona,
+  timeOfDayGreeting,
   renderWelcome,
   welcomeBackMessageFor,
   type AgentOrganization,
@@ -691,6 +693,8 @@ export class AgentToolsService implements OnModuleInit, OnModuleDestroy {
    * first message is already exactly what would be said.
    */
   private timedWelcome(org: AgentOrganization, persona?: TeamPersona): string | undefined {
+    const campaign = campaignLineName();
+    if (campaign) return campaignLineOpening(campaign, timeOfDayGreeting(org.timezone, new Date()));
     if (!org.welcomeMessage) return undefined;
     if (
       org.welcomeMessage.includes('{greeting}') ||
@@ -1005,7 +1009,7 @@ export class AgentToolsService implements OnModuleInit, OnModuleDestroy {
       // desk officer who speaks it can call back, never to change this call.
       // Phase 3 of the Contact Centre script, word for word in substance.
       // Without the name: a name is never said back to the caller (owner, 20 Dec 2026).
-      const speak = 'Thank you for providing those details. Now, how may the Plateau State Government assist you today? Please state the reason for your call.';
+      const speak = 'Thank you for providing those details. Now, how may we assist you today? Please state the reason for your call.';
 
       // Phase 2 is not finished while part of the location is missing — the
       // caller is asked for the rest before the reason for the call, so the
@@ -1822,7 +1826,7 @@ export class AgentToolsService implements OnModuleInit, OnModuleDestroy {
           instruction:
             'Say this exactly, reading the reference number slowly and clearly — it is PHASE 8 and PHASE 10 of the ' +
             'script — and wait for their answer. The report is only MARKED for an office, and an officer refers it: never say it has been sent there. If they raise another matter, help them with it. When they are done, ' +
-            'say "Thank you for calling the Plateau State Government Citizen Contact Centre. We wish you a pleasant day. ' +
+            'say "Thank you for calling our citizen contact line. We wish you a pleasant day. ' +
             'Goodbye." and invoke end_call.',
         },
       };

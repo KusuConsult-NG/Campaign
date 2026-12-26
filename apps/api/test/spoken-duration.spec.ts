@@ -23,7 +23,7 @@ import {
 } from '../src/agent-tools/spoken-replies';
 
 const PLATEAU: AgentOrganization = {
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plateau-state',
   timezone: 'Africa/Lagos',
   welcomeMessage: null,

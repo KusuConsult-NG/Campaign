@@ -44,7 +44,7 @@ describe('Honours after an official\'s name', () => {
 
   it('tells the agent to say every name in full, titles and honours included', () => {
     const prompt = agentPromptFor({
-      name: 'Plateau State Government Citizen Contact Centre',
+      name: 'citizen contact line',
       slug: 'plateau-state',
       timezone: 'Africa/Lagos',
       welcomeMessage: null,

@@ -25,7 +25,7 @@ import {
   DEFAULT_QUIET_HOURS_START,
 } from './outreach-compliance';
 import { outreachAutoDialEnabled, OutreachDispatcherService } from './outreach-dispatcher.service';
-import { DEFAULT_OUTREACH_TALKING_POINTS, OUTREACH_LANGUAGE_QUESTION } from './outreach-script';
+import { DEFAULT_OUTREACH_TALKING_POINTS, OUTREACH_LANGUAGE_QUESTION, sanitizeScriptConfig } from './outreach-script';
 
 @Controller('outreach')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -123,10 +123,9 @@ export class OutreachController {
         quietHoursEnd,
         allowedDays: Array.isArray(body.allowedDays) && body.allowedDays.length ? body.allowedDays : DEFAULT_ALLOWED_DAYS,
         shuffleOrder: body.shuffleOrder !== false,
-        scriptConfig: (body.scriptConfig ?? {
-          agentName: 'Amina',
-          talkingPoints: DEFAULT_OUTREACH_TALKING_POINTS,
-        }) as any,
+        scriptConfig: sanitizeScriptConfig(
+          body.scriptConfig ?? { agentName: 'Amina', talkingPoints: DEFAULT_OUTREACH_TALKING_POINTS },
+        ) as any,
       },
     });
   }
@@ -172,7 +171,7 @@ export class OutreachController {
     if (body.quietHoursEnd !== undefined) data.quietHoursEnd = Math.max(8, Math.min(21, Number(body.quietHoursEnd)));
     if (Array.isArray(body.allowedDays) && body.allowedDays.length) data.allowedDays = body.allowedDays;
     if (body.shuffleOrder !== undefined) data.shuffleOrder = Boolean(body.shuffleOrder);
-    if (body.scriptConfig !== undefined) data.scriptConfig = body.scriptConfig;
+    if (body.scriptConfig !== undefined) data.scriptConfig = sanitizeScriptConfig(body.scriptConfig);
 
     return prisma.outreachCampaign.update({
       where: { id: existing.id },

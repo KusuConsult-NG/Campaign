@@ -488,9 +488,9 @@ describe('voice-local TTS providers & PCM downsampling', () => {
       throw new Error('must never call network TTS for approved Governor greetings');
     }) as any;
     try {
-      const morning = await gov!.synthesize('Good morning, and welcome to the Plateau State Government Citizen Contact Centre.');
-      const afternoon = await gov!.synthesize('Good afternoon, and welcome to the Plateau State Government Citizen Contact Centre.');
-      const evening = await gov!.synthesize('Good evening, and welcome to the Plateau State Government Citizen Contact Centre.');
+      const morning = await gov!.synthesize('Good morning, and welcome to our citizen contact line.');
+      const afternoon = await gov!.synthesize('Good afternoon, and welcome to our citizen contact line.');
+      const evening = await gov!.synthesize('Good evening, and welcome to our citizen contact line.');
       // All 3 approved clips are ~8.7–8.9s at 8 kHz 16-bit mono (~139 KB each) and distinct.
       expect(morning.length).toBeGreaterThan(100_000);
       expect(afternoon.length).toBeGreaterThan(100_000);

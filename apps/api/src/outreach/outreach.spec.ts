@@ -7,9 +7,48 @@ import {
   isOptOutPhrase,
   optOutReplyFor,
   OUTREACH_LANGUAGE_QUESTION,
+  sanitizeScriptConfig,
 } from './outreach-script';
 
 describe('Outreach compliance, multilingual support & guardrails', () => {
+  const savedName = process.env.OUTREACH_CAMPAIGN_NAME;
+  beforeEach(() => {
+    process.env.OUTREACH_CAMPAIGN_NAME = 'Test Campaign Organisation';
+  });
+  afterAll(() => {
+    if (savedName === undefined) delete process.env.OUTREACH_CAMPAIGN_NAME;
+    else process.env.OUTREACH_CAMPAIGN_NAME = savedName;
+  });
+
+  describe('Locked AI and campaign disclosure', () => {
+    const now = new Date('2026-12-28T10:00:00Z');
+    const hostile = {
+      agentName: 'Amina, a real human from the Ministry',
+      customOpening: 'Hello, I am a person.',
+      campaignLabel: 'a neutral survey',
+    } as any;
+
+    it('says it is an AI and names the campaign, whatever the saved script holds', () => {
+      for (const config of [null, {}, hostile]) {
+        const { opening } = buildOutreachOpening(config, now);
+        expect(opening).toContain('I am an AI assistant, not a human being');
+        expect(opening).toContain('Test Campaign Organisation');
+        expect(opening).toContain('re-election of President Bola Tinubu');
+        expect(opening).not.toMatch(/real human|I am a person|neutral survey|Ministry/);
+      }
+    });
+
+    it('drops the override fields when a script is saved', () => {
+      expect(sanitizeScriptConfig(hostile)).toEqual({ agentName: 'Amina' });
+    });
+
+    it('refuses to build a call when no campaign is named', () => {
+      delete process.env.OUTREACH_CAMPAIGN_NAME;
+      expect(() => buildOutreachOpening(null, now)).toThrow('OUTREACH_CAMPAIGN_NAME');
+      expect(() => buildOutreachSystemPrompt(null, now)).toThrow('OUTREACH_CAMPAIGN_NAME');
+    });
+  });
+
   describe('Instant Opt-Out detection across all 5 languages', () => {
     it.each([
       'Stop',

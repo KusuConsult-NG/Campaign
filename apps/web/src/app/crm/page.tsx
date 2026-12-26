@@ -336,7 +336,7 @@ export default function CrmPage() {
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
             <Users className="w-6 h-6 text-brand-700 dark:text-brand-300" /> Citizens &amp; Contacts
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage Plateau State citizen profiles, service registrations, inquiries, and grievance reports.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage contact profiles, service registrations, inquiries, and grievance reports.</p>
         </div>
         <div className="flex items-center gap-2">
           {tab === 'contacts' && (

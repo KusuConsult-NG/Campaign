@@ -28,14 +28,14 @@ describe('returning caller opening', () => {
 
   it('welcomes a known caller back by name, with the short notice and the language question', () => {
     expect(returningOpening(plateau, lucy, STEVEN, { askLanguage: true })).toBe(
-      "Welcome back to the Plateau State Government Citizen Contact Centre. It's good to hear from you again, Steven. I'm Lucy. This call is recorded. " +
+      "Welcome back to our citizen contact line. It's good to hear from you again, Steven. I'm Lucy. This call is recorded. " +
         LANGUAGE_QUESTION,
     );
   });
 
   it('without the language question, ends with the location check and does not say the name twice', () => {
     expect(returningOpening(plateau, lucy, STEVEN, { askLanguage: false })).toBe(
-      "Welcome back to the Plateau State Government Citizen Contact Centre. It's good to hear from you again, Steven. I'm Lucy. This call is recorded. Are you still calling from Rantya, Kabong ward, Jos North?",
+      "Welcome back to our citizen contact line. It's good to hear from you again, Steven. I'm Lucy. This call is recorded. Are you still calling from Rantya, Kabong ward, Jos North?",
     );
   });
 
@@ -131,7 +131,7 @@ describe('returning caller opening', () => {
     answer('English');
     await settle(() => said.lucy.some((t) => /Are you still calling/.test(t)));
     await s.finish('completed');
-    expect(said.lucy[0]).toBe('Welcome back to the Plateau State Government Citizen Contact Centre.');
+    expect(said.lucy[0]).toBe('Welcome back to our citizen contact line.');
     const after = said.lucy.slice(said.lucy.findIndex((t) => t.includes('Which language')) + 1);
     expect(after.some((t) => /Are you still calling from Rantya/.test(t))).toBe(true);
     expect(after.some((t) => /Welcome back/.test(t))).toBe(false);

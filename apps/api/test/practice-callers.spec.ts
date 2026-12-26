@@ -119,7 +119,7 @@ describe('after the caller\'s details are saved', () => {
     const args = JSON.stringify({ fullName: 'Grace Bitrus', community: 'Bukuru', say });
     return call(first, after, 'update-caller-profile', { ok: true, data: {} }, args);
   };
-  const ASK = 'Thank you for providing those details. Now, how may the Plateau State Government assist you today? Please state the reason for your call.';
+  const ASK = 'Thank you for providing those details. Now, how may we assist you today? Please state the reason for your call.';
   it('the question is asked once, and the model is not made to speak again', async () => {
     const heard = await save(ASK, [`${ASK} This is in English. I have not used a stage direction. So stop. End of turn.`]);
     expect(heard.match(/reason for your call/g)).toHaveLength(1);

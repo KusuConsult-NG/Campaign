@@ -101,7 +101,7 @@ describe('the caller\'s voice says man or woman', () => {
 
   it('tells the model never to ask, never to guess from a name, and never to say how it knows', () => {
     const prompt = callSystemPrompt(
-      { name: 'Plateau State Government Citizen Contact Centre', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any,
+      { name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: null, aiPersonaPrompt: null } as any,
       { name: 'Nanpan', gender: 'female' } as any,
       {} as any,
       new Date(),

@@ -86,7 +86,7 @@ export function shortReturningOpeningEnabled(): boolean {
 
 /** The centre's name as the opening says it. */
 export function centreName(org: Pick<AgentOrganization, 'name' | 'slug' | 'welcomeMessage'>): string {
-  return isPlateauStateOrg(org) ? 'the Plateau State Government Citizen Contact Centre' : org.name;
+  return isPlateauStateOrg(org) ? 'our citizen contact line' : org.name;
 }
 
 /** The first sentence of a returning caller's opening: the same on every call, so it is played from disk. */

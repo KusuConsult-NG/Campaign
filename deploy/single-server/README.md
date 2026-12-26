@@ -114,7 +114,7 @@ the server runs the tunnel itself.
 
 | Field | Value |
 |---|---|
-| Subdomain / Domain | the address the platform will use, e.g. `contact` + `plateaustate.gov.ng` |
+| Subdomain / Domain | the address the platform will use, e.g. `contact` + `example.org` |
 | Service type | `HTTP` |
 | URL | `caddy:8080` |
 
@@ -123,7 +123,7 @@ Save. Cloudflare creates the DNS record itself.
 **3. On the server**, in `server.env` (`sudo nano server.env`):
 
 ```
-DOMAIN=contact.plateaustate.gov.ng
+DOMAIN=calls.example.org
 CLOUDFLARE_TUNNEL_TOKEN=<the token>
 CADDY_PUBLIC_SITE=http://:8081
 ```

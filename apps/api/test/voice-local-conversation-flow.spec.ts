@@ -56,7 +56,7 @@ process.env.LOCAL_VOICE_THANKS_FILLER = 'on';
 const state = require('../../../scripts/update-state-info-center.js');
 
 const plateau = {
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plateau-state',
   timezone: 'Africa/Lagos',
   welcomeMessage: state.STATE_WELCOME_MESSAGE,
@@ -650,7 +650,7 @@ describe('pronunciations set on the server, and hearing them first', () => {
     const req = parseTakeArgs(['Plateau', 'Plah-toe', 'Plah toe']);
     expect(req.sentence).toBe(DEFAULT_SENTENCE);
     expect(takeTexts(req).map((t) => t.text)).toEqual([
-      'Thank you for calling the Plateau State Government Citizen Contact Centre.',
+      'Thank you for calling our citizen contact line.',
       'Thank you for calling the Plah-toe State Government Citizen Contact Centre.',
       'Thank you for calling the Plah toe State Government Citizen Contact Centre.',
     ]);

@@ -53,7 +53,7 @@ const GENERAL_FOLLOW_UP =
 
 /** The Plateau agency's prompt as the live agent receives it: script, persona, guardrails. */
 const plateauPrompt = agentPromptFor({
-  name: 'Plateau State Government Citizen Contact Centre',
+  name: 'citizen contact line',
   slug: 'plateau-state',
   timezone: 'Africa/Lagos',
   welcomeMessage: state.STATE_WELCOME_MESSAGE,

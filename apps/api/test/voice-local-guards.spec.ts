@@ -185,7 +185,7 @@ describe('helpers', () => {
       'Who is the Commissioner for Health?',
       'I do not have the name of the Commissioner for Agriculture. Would you like a desk officer to call you back?',
       'The Ministry of Health is in charge of hospitals.',
-      'Thank you for calling the Plateau State Government Citizen Contact Centre.',
+      'Thank you for calling our citizen contact line.',
       'The Governor\'s greeting is played at the start of the call.',
     ]) expect({ t, office: isOfficeClaim(t) }).toEqual({ t, office: false });
   });
@@ -644,7 +644,7 @@ describe('the words written into a save (update-caller-profile say, 20 Dec 2026:
 });
 
 describe('the script sent per call', () => {
-  const org: any = { name: 'Plateau State Government Citizen Contact Centre', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: '<governor>x</governor>' };
+  const org: any = { name: 'citizen contact line', slug: 'plateau-state', timezone: 'Africa/Lagos', welcomeMessage: '<governor>x</governor>' };
   const prompt = (status: string) => callSystemPrompt(org, { id: 'x', name: 'Ngozi', gender: 'female' } as any, { sip_callerstatus: status }, new Date('2026-11-28T10:00:00Z'));
 
   it('carries only the instructions for this kind of caller, and never the rule for calls this line does not place', () => {

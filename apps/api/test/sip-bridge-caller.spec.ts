@@ -40,10 +40,10 @@ beforeAll(async () => {
   await prisma.organization.update({
     where: { id: tenant.orgId },
     data: {
-      name: 'Plateau State Government Citizen Contact Centre (test)',
+      name: 'citizen contact line (test)',
       timezone: 'Africa/Lagos',
       welcomeMessage:
-        '<governor>{greeting}, and welcome to the Plateau State Government Citizen Contact Centre. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. May I have your full name?',
+        '<governor>{greeting}, and welcome to our citizen contact line. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. May I have your full name?',
     },
   });
   // The toll-free line, as production holds it: a SIP-trunk TelephonyConfig.
@@ -127,7 +127,7 @@ describe('the bridge asks who is calling before the agent answers', () => {
 
 describe('what the agent is configured with', () => {
   const org = {
-    name: 'Plateau State Government Citizen Contact Centre',
+    name: 'citizen contact line',
     slug: 'plateau-contact',
     timezone: 'Africa/Lagos',
     welcomeMessage:

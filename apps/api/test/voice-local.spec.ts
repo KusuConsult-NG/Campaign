@@ -1294,7 +1294,7 @@ describe('voice-local: parts', () => {
       const rest = sp.flush();
       return rest ? [...out, rest] : out;
     };
-    expect(run('Thank you for confirming that, Steven. Now, how may the Plateau State Government assist you today?')[0]).toBe('Thank you for confirming that, Steven.');
+    expect(run('Thank you for confirming that, Steven. Now, how may we assist you today?')[0]).toBe('Thank you for confirming that, Steven.');
     expect(run("Thank you for that update, Steven. I've noted that you're now calling from Rantya.")[0]).toBe('Thank you for that update, Steven.');
     // A real clause after the comma still starts early.
     expect(run('Thank you for calling the centre, and I will help you with that today.')[0]).toBe('Thank you for calling the centre,');
@@ -1337,7 +1337,7 @@ describe('voice-local: parts', () => {
 
   it('pre-renders the assistant\'s fixed opening sentences, never one carrying a name', () => {
     const org: any = {
-      name: 'Plateau State Government Citizen Contact Centre',
+      name: 'citizen contact line',
       slug: 'plateau-contact',
       timezone: 'Africa/Lagos',
       welcomeMessage:
@@ -1369,16 +1369,16 @@ describe('voice-local: parts', () => {
     for (const part of spokenParts(long)) expect(lines).toContain(part);
     expect(lines).not.toContain(long);
     // Exactly what say() sends for each sentence of each quote.
-    expect(lines).toContain(spokenParts('Thank you for calling the Plateau State Government Citizen Contact Centre.')[0]);
+    expect(lines).toContain(spokenParts('Thank you for calling our citizen contact line.')[0]);
   });
 
   it('pre-renders every Governor line once, so none needs ElevenLabs on a call', async () => {
     const org = {
-      name: 'Plateau State Government Citizen Contact Centre',
+      name: 'citizen contact line',
       slug: 'plateau-contact',
       timezone: 'Africa/Lagos',
       welcomeMessage:
-        '<governor>{greeting}, and welcome to the Plateau State Government Citizen Contact Centre. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. How may I help you today?',
+        '<governor>{greeting}, and welcome to our citizen contact line. Our virtual assistant, {name}, will help you now.</governor> <break time="1.0s" /> I\'m {name}, the virtual assistant. How may I help you today?',
     };
     const lines = governorLines(org);
     // Every roster name, in all three times of day — and nothing else.

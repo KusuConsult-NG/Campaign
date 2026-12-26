@@ -340,7 +340,7 @@ describe('The Contact Centre script on the phone line', () => {
           phoneConfirmedForFollowUp: 'yes',
         });
         expect(res.body.ok).toBe(true);
-        expect(res.body.speak).toMatch(/how may the Plateau State Government assist you today\? Please state the reason for your call/);
+        expect(res.body.speak).toMatch(/how may we assist you today\? Please state the reason for your call/);
         expect(res.body.data.instruction).toBeUndefined();
         const row = await prisma.contact.findFirst({ where: { organizationId: orgId, phoneNumber: number } });
         expect(row?.city).toBe('Jos North');
@@ -366,7 +366,7 @@ describe('The Contact Centre script on the phone line', () => {
 
       it('with a name and a place, hands over to the reason for the call — no phone question', async () => {
         const res = await post('update-caller-profile', { phoneNumber: phone(), fullName: 'Pam Dung', community: 'Rim' });
-        expect(res.body.speak).toMatch(/how may the Plateau State Government assist you today\?/);
+        expect(res.body.speak).toMatch(/how may we assist you today\?/);
         expect(res.body.data.instruction).toBeUndefined();
       });
 
@@ -543,7 +543,7 @@ describe('The Contact Centre script on the phone line', () => {
         expect(res.body.speak).not.toMatch(/directed to|routed to|marked for|attention of|Ministry/);
         // Phase 10, then the question main added so nobody is hung up on.
         expect(res.body.speak).toContain(
-          `Once again, thank you, Nanret Davou, for contacting the Plateau State Government Citizen Contact Centre. ` +
+          `Once again, thank you, Nanret Davou, for contacting our citizen contact line. ` +
             `Your report has been recorded under reference number ${spoken}.`
         );
         expect(res.body.speak).toMatch(/Your voice matters/);
@@ -903,7 +903,7 @@ describe('The Contact Centre script on the phone line', () => {
   // ── What the agent is told ──────────────────────────────────────────────
   describe('the prompt and the first message', () => {
     const plateau = {
-      name: 'Plateau State Government Citizen Contact Centre',
+      name: 'citizen contact line',
       slug: 'plateau-state',
       timezone: 'Africa/Lagos',
       welcomeMessage: plateauConstant('STATE_WELCOME_MESSAGE'),
@@ -917,7 +917,7 @@ describe('The Contact Centre script on the phone line', () => {
     it('the Plateau greeting is Phase 1, timed, says it is a virtual assistant, includes the NDPA notice, and ends by asking the name', () => {
       const morning = renderWelcome(plateau, new Date('2026-11-13T07:00:00Z')); // 08:00 in Jos
       expect(morning).toBe(
-        `<governor>Good morning, and welcome to the Plateau State Government Citizen Contact Centre. Our virtual assistant will help you now.</governor> <break time="1.0s" /> I'm Nanpan, the virtual assistant with the Ministry of Information. ${NDPA_NOTICE} May I have your full name and where you are calling from?`
+        `<governor>Good morning, and welcome to our citizen contact line. Our virtual assistant will help you now.</governor> <break time="1.0s" /> I'm Nanpan, the virtual assistant with the Ministry of Information. ${NDPA_NOTICE} May I have your full name and where you are calling from?`
       );
       expect(morning).not.toMatch(/how (can|may) I (help|assist)/i);
       // The stored copy cannot know the hour.
@@ -981,7 +981,7 @@ describe('The Contact Centre script on the phone line', () => {
 
       const dynamicMorning = renderWelcome(plateau, new Date('2026-11-13T07:00:00Z'), firstPersona);
       expect(dynamicMorning).toBe(
-        `<governor>Good morning, and welcome to the Plateau State Government Citizen Contact Centre. Our virtual assistant will help you now.</governor> <break time="1.0s" /> I'm ${firstPersona.name}, the virtual assistant with the Ministry of Information. ${NDPA_NOTICE} May I have your full name and where you are calling from?`
+        `<governor>Good morning, and welcome to our citizen contact line. Our virtual assistant will help you now.</governor> <break time="1.0s" /> I'm ${firstPersona.name}, the virtual assistant with the Ministry of Information. ${NDPA_NOTICE} May I have your full name and where you are calling from?`
       );
     });
 

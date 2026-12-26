@@ -4,7 +4,7 @@ describe('callbackOpening', () => {
   const base = {
     greeting: 'Good afternoon',
     citizenName: 'Amina Yusuf',
-    agencyName: 'Plateau State Government Citizen Contact Centre',
+    agencyName: 'citizen contact line',
     reference: '12345',
   };
 

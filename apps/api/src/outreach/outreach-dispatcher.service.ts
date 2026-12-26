@@ -192,6 +192,11 @@ export class OutreachDispatcherService implements OnModuleInit, OnModuleDestroy 
         continue;
       }
 
+      // Built before the claim: with no campaign named this throws, and nothing is claimed or dialled.
+      const scriptConfig = (campaign.scriptConfig ?? {}) as OutreachScriptConfig;
+      const { opening, firstMessage } = buildOutreachOpening(scriptConfig, now, DEFAULT_TIMEZONE);
+      const systemPrompt = buildOutreachSystemPrompt(scriptConfig, now, DEFAULT_TIMEZONE);
+
       // Atomic claim so two sweeps never dial the same citizen concurrently.
       const claimed = await prisma.outreachRecipient.updateMany({
         where: { id: recipient.id, status: recipient.status },
@@ -201,9 +206,6 @@ export class OutreachDispatcherService implements OnModuleInit, OnModuleDestroy 
 
       const line = await outboundLineFor(organizationId).catch(() => null);
       const fromNumber = line?.phoneNumber || process.env.ALPHATECH_CALLER_ID?.trim() || '+2348000000779';
-      const scriptConfig = (campaign.scriptConfig ?? {}) as OutreachScriptConfig;
-      const { opening, firstMessage } = buildOutreachOpening(scriptConfig, now, DEFAULT_TIMEZONE);
-      const systemPrompt = buildOutreachSystemPrompt(scriptConfig, now, DEFAULT_TIMEZONE);
 
       try {
         const { callId } = outgoingCalls.request({

@@ -409,7 +409,7 @@ export default function DashboardPage() {
             {firstName ? `Welcome back, ${firstName}` : 'Welcome back'} 👋
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            {orgName ? `${orgName} \u2014 ` : ''}Plateau State Government &bull; {today}
+            {orgName ? `${orgName} \u2014 ` : ''}{today}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
