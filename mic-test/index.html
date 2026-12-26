@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Campaign assistant: microphone test</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent); --soft: color-mix(in srgb, currentColor 65%, transparent); }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  p { margin: .25rem 0 1rem; } .soft { color: var(--soft); font-size: .95rem; }
+  button { font: inherit; font-weight: 600; padding: .8rem 1.6rem; border: 0; border-radius: .6rem; background: #14663f; color: #fff; cursor: pointer; }
+  button.end { background: #a32a21; } button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #4a90d9; outline-offset: 2px; }
+  label { display: block; margin: 1rem 0; }
+  meter { width: 100%; height: .8rem; } #levels { margin: 1.25rem 0; }
+  #status { font-weight: 600; margin-top: 1rem; } .bad { color: light-dark(#a32a21, #ff9a90); }
+  section { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; }
+</style>
+<h1>Talk to the campaign's assistant</h1>
+<p class="soft">Runs on this Mac only. No phone line is connected and nobody can be called. Headphones give the best result.</p>
+<button id="go">Start talking</button>
+<label><input type="checkbox" id="same"> Speak as the same caller as last time</label>
+<div id="status" role="status">Ready.</div>
+<div id="levels" hidden><span class="soft">Your microphone</span><meter id="mic" max="1"></meter></div>
+<section id="after" hidden>
+  <h2>What was said</h2><pre id="said"></pre>
+  <h2>What was saved</h2><ul id="saved"></ul>
+</section>
+<script>
+const $ = (id) => document.getElementById(id);
+const status = (text, bad) => { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; };
+const WORKLET = `
+class Line extends AudioWorkletProcessor {
+  constructor() {
+    super(); this.out = []; this.at = 0; this.queued = 0; this.playing = false; this.mic = new Int16Array(160); this.n = 0;
+    this.port.onmessage = (e) => { const s = new Int16Array(e.data); this.out.push(s); this.queued += s.length; };
+  }
+  process(inputs, outputs) {
+    const mic = inputs[0][0], speaker = outputs[0][0];
+    if (mic) for (const v of mic) {
+      this.mic[this.n++] = Math.max(-1, Math.min(1, v)) * 32767;
+      if (this.n === 160) { this.port.postMessage(this.mic.slice().buffer); this.n = 0; }
+    }
+    // Start with 60 ms in hand so small delays are not heard as gaps.
+    if (!this.playing && this.queued >= 480) this.playing = true;
+    for (let i = 0; i < speaker.length; i++) {
+      if (!this.playing || !this.out.length) { speaker[i] = 0; this.playing = this.playing && this.out.length > 0; continue; }
+      speaker[i] = this.out[0][this.at++] / 32768; this.queued--;
+      if (this.at === this.out[0].length) { this.out.shift(); this.at = 0; }
+    }
+    return true;
+  }
+}
+registerProcessor('line', Line);`;
+let call = null, lastCaller = null;
+const newCaller = () => '+2348000009' + (100 + Math.floor(Math.random() * 900));
+
+async function start() {
+  $('go').disabled = true; $('after').hidden = true; status('Asking for the microphone...');
+  let stream, ctx;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    ctx = new AudioContext({ sampleRate: 8000 });
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
+    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+  } catch (e) {
+    stream?.getTracks().forEach((t) => t.stop()); ctx?.close();
+    status(e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this page in your browser and in System Settings, Privacy & Security, Microphone.' : `The microphone did not start: ${e.message}`, true);
+    $('go').disabled = false; return;
+  }
+  const node = new AudioWorkletNode(ctx, 'line', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
+  ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination);
+  if (!($('same').checked && lastCaller)) lastCaller = newCaller();
+  const ws = new WebSocket(`ws://${location.host}/?caller=${encodeURIComponent(lastCaller)}`);
+  ws.binaryType = 'arraybuffer';
+  let done = false;
+  const release = () => { if (call) call = null; stream.getTracks().forEach((t) => t.stop()); ctx.close(); $('levels').hidden = true; $('go').textContent = 'Start talking'; $('go').className = ''; $('go').disabled = false; };
+  node.port.onmessage = (e) => {
+    if (ws.readyState === 1) ws.send(e.data);
+    const s = new Int16Array(e.data); let sum = 0; for (const v of s) sum += v * v;
+    $('mic').value = Math.min(1, Math.sqrt(sum / s.length) / 6000);
+  };
+  ws.onmessage = (e) => {
+    if (typeof e.data !== 'string') return node.port.postMessage(e.data, [e.data]);
+    const m = JSON.parse(e.data);
+    if (m.type === 'connected') { call = ws; status('Connected. Listen to the opening, then speak.'); $('levels').hidden = false; $('go').textContent = 'End conversation'; $('go').className = 'end'; $('go').disabled = false; }
+    if (m.type === 'error') { done = true; status([m.message, ...(m.details ?? [])].join(' '), true); }
+    if (m.type === 'ended') { done = true; status(m.failed ? `The conversation broke off. Check the keys and the credit on each account.${m.details.length ? ` The service said: ${m.details.join(' ')}` : ''}` : 'Conversation ended.', m.failed); show(m); }
+  };
+  ws.onclose = () => { if (!done) status('The test stopped. Is the Terminal window still open?', true); release(); };
+}
+function show(m) {
+  $('said').textContent = m.transcript || 'Nothing was saved.';
+  const items = m.callbacks.map((c) => `Call back booked: ${c.reason} (${c.promisedText || c.status})`);
+  if (m.stopped) items.push('This caller asked not to be called and is on the do-not-call list.');
+  $('saved').replaceChildren(...(items.length ? items : ['No call back and no "stop" request.']).map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  $('after').hidden = false;
+}
+$('go').onclick = () => { if (!call) return start(); $('go').disabled = true; status('Ending...'); call.send('hangup'); };
+</script>
+</html>
