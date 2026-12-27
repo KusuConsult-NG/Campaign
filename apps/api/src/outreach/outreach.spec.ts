@@ -31,9 +31,9 @@ describe('Outreach compliance, multilingual support & guardrails', () => {
     it('says it is an AI and names the campaign, whatever the saved script holds', () => {
       for (const config of [null, {}, hostile]) {
         const { opening } = buildOutreachOpening(config, now);
-        expect(opening).toContain('I am an AI assistant, not a human being');
+        expect(opening).toContain('I am an AI assistant of the APC');
         expect(opening).toContain('Test Campaign Organisation');
-        expect(opening).toContain('re-election of President Bola Tinubu');
+        expect(opening).toContain("President Bola Tinubu's re-election");
         expect(opening).not.toMatch(/real human|I am a person|neutral survey|Ministry/);
       }
     });

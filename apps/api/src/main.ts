@@ -208,9 +208,10 @@ async function bootstrap() {
   });
 
   const port = parseInt(process.env.PORT ?? '4000', 10);
+  const listenHost = process.env.LISTEN_HOST?.trim() || '0.0.0.0';
   // A stopped container lets its modules finish: the voice line saves the calls in progress (local-voice.service.ts).
   app.enableShutdownHooks();
-  await app.listen(port, '0.0.0.0');
+  await app.listen(port, listenHost);
 
   // ── 8. Mount raw WebSocket server for Twilio Media Streams ────────────────
   //

@@ -31,7 +31,7 @@ exten => s,1,NoOp(Inbound from Alphatech: caller=${CALLERID(num)} dialled=${EXTE
  ; the call to ElevenLabs below, exactly as before this existed.
  same => n,Set(CURLOPT(conntimeout)=2)
  same => n,Set(CURLOPT(httptimeout)=4)
- same => n,Set(LV=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/register,secret=${LOCAL_VOICE_SECRET}&from=${URIENCODE(${CALLERID(num)})}&to=${URIENCODE(${TOLLFREE_E164})})})
+ same => n,Set(LV=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/register,secret=${LOCAL_VOICE_SECRET}&from=${URIENCODE(${CALLERID(num)})}&to=${URIENCODE(${TOLLFREE_E164})})})
  same => n,NoOp(voice-local register: ${LV})
  same => n,GotoIf($["${LV:0:3}" != "ok "]?elevenlabs)
  same => n,Answer()
@@ -49,11 +49,11 @@ exten => s,1,NoOp(Inbound from Alphatech: caller=${CALLERID(num)} dialled=${EXTE
  ; writes. Without it the leg takes the CALLER's codec, so the caller's audio
  ; arrived as 8-bit µ-law, was read as 16-bit, and speech recognition heard
  ; only noise: the assistant spoke and never heard a word.
- same => n,Dial(AudioSocket/127.0.0.1:${AUDIOSOCKET_PORT}/${LV:3}/c(slin),,g)
+ same => n,Dial(AudioSocket/${AUDIOSOCKET_HOST}:${AUDIOSOCKET_PORT}/${LV:3}/c(slin),,g)
  ; The local leg ended. "fallback" means it failed (the caller is still on
  ; the line): hand them to the ElevenLabs agent. So does no answer at all:
  ; the API itself died during the call. Anything else: hang up.
- same => n,Set(LVO=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/outcome/${LV:3}?secret=${LOCAL_VOICE_SECRET})})
+ same => n,Set(LVO=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/outcome/${LV:3}?secret=${LOCAL_VOICE_SECRET})})
  same => n,NoOp(voice-local outcome: ${LVO})
  same => n,GotoIf($["${LVO}" = "fallback"]?elevenlabs)
  same => n,GotoIf($["${LVO}" = "unknown"]?elevenlabs)
@@ -133,7 +133,7 @@ exten => s,1,NoOp(Every line busy: ${GROUP_COUNT(inbound)} active, ${GROUP_COUNT
  same => n,Set(U=${UNLOCK(ace-queue)})
  same => n,Set(QSTART=${EPOCH})
  same => n,Set(CHANNEL(hangup_handler_push)=queue-gone,s,1)
- same => n,Set(QEV=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=joined&ticket=${MYT}&waiting=${GROUP_COUNT(waiting)})})
+ same => n,Set(QEV=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=joined&ticket=${MYT}&waiting=${GROUP_COUNT(waiting)})})
  same => n,Playback(${QUEUE_SOUNDS}/queue-hold)
  same => n,ExecIf($["${PLAYBACKSTATUS}" != "SUCCESS"]?Playback(pls-hold-while-try))
  same => n,Set(QANN=$[${EPOCH} + 60])
@@ -151,7 +151,7 @@ exten => s,1,NoOp(Every line busy: ${GROUP_COUNT(inbound)} active, ${GROUP_COUNT
  same => n,Set(GROUP()=inbound)
  same => n,Set(U=${UNLOCK(ace-queue)})
  same => n,Set(CHANNEL(hangup_handler_pop)=)
- same => n,Set(QEV=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=admitted&ticket=${MYT}&wait=$[${EPOCH} - ${QSTART}])})
+ same => n,Set(QEV=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=admitted&ticket=${MYT}&wait=$[${EPOCH} - ${QSTART}])})
  same => n,Goto(bridge,s,admitted)
  same => n(notyet),Set(U=${UNLOCK(ace-queue)})
  same => n,GotoIf($[${EPOCH} < ${QANN}]?tone)
@@ -165,13 +165,13 @@ exten => s,1,NoOp(Every line busy: ${GROUP_COUNT(inbound)} active, ${GROUP_COUNT
  same => n(timeout),Set(CHANNEL(hangup_handler_pop)=)
  same => n,Set(GLOBAL(QGONE_${MYT})=1)
  same => n,Set(GROUP()=)
- same => n,Set(QEV=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=timeout&ticket=${MYT}&wait=$[${EPOCH} - ${QSTART}])})
+ same => n,Set(QEV=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=timeout&ticket=${MYT}&wait=$[${EPOCH} - ${QSTART}])})
  same => n,Goto(callback)
  ; The waiting room itself is full: straight to the callback.
  same => n(full),Set(GROUP()=)
  same => n,Answer()
- same => n,Set(QEV=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=full)})
- same => n(callback),Set(QCB=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/queue-callback,secret=${LOCAL_VOICE_SECRET}&from=${URIENCODE(${CALLERID(num)})}&to=${URIENCODE(${TOLLFREE_E164})})})
+ same => n,Set(QEV=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=full)})
+ same => n(callback),Set(QCB=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/queue-callback,secret=${LOCAL_VOICE_SECRET}&from=${URIENCODE(${CALLERID(num)})}&to=${URIENCODE(${TOLLFREE_E164})})})
  same => n,NoOp(queue callback: ${QCB})
  same => n,GotoIf($["${QCB:0:3}" = "ok "]?promised)
  ; No number to call back (withheld) or the API did not answer: ask them to call again.
@@ -185,7 +185,7 @@ exten => s,1,NoOp(Every line busy: ${GROUP_COUNT(inbound)} active, ${GROUP_COUNT
 ; A caller who hangs up in the waiting room: their ticket is skipped.
 [queue-gone]
 exten => s,1,Set(GLOBAL(QGONE_${MYT})=1)
- same => n,Set(QEV=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=abandoned&ticket=${MYT}&wait=$[${EPOCH} - ${QSTART}])})
+ same => n,Set(QEV=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/queue-event,secret=${LOCAL_VOICE_SECRET}&event=abandoned&ticket=${MYT}&wait=$[${EPOCH} - ${QSTART}])})
  same => n,Return()
 
 ; Runs on the OUTGOING leg to ElevenLabs just before the INVITE is sent: the
@@ -223,7 +223,7 @@ exten => s,1,NoOp(Outgoing call: ${OUTUUID})
  same => n,NoOp(Outgoing call not answered: ${OUTUUID} DIALSTATUS=${DIALSTATUS} HANGUPCAUSE=${HANGUPCAUSE} SIP=${OUTSIP})
  same => n,Set(CURLOPT(conntimeout)=2)
  same => n,Set(CURLOPT(httptimeout)=4)
- same => n,Set(OUTR=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/outgoing/ended,secret=${LOCAL_VOICE_SECRET}&uuid=${OUTUUID}&reason=${DIALSTATUS}&sip=${OUTSIP})})
+ same => n,Set(OUTR=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/outgoing/ended,secret=${LOCAL_VOICE_SECRET}&uuid=${OUTUUID}&reason=${DIALSTATUS}&sip=${OUTSIP})})
  same => n,Hangup()
 
 [outgoing-answered]
@@ -232,11 +232,11 @@ exten => s,1,Hangup()
  ; Counted with the calls coming in, so MAX_CONCURRENT_CALLS still holds.
  same => 2,Set(GROUP()=inbound)
  same => n,NoOp(Outgoing call answered: ${OUTUUID})
- same => n,Dial(AudioSocket/127.0.0.1:${AUDIOSOCKET_PORT}/${OUTUUID}/c(slin),,g)
+ same => n,Dial(AudioSocket/${AUDIOSOCKET_HOST}:${AUDIOSOCKET_PORT}/${OUTUUID}/c(slin),,g)
  ; The API acts on this only if the audio never reached the voice line.
  same => n,Set(CURLOPT(conntimeout)=2)
  same => n,Set(CURLOPT(httptimeout)=4)
- same => n,Set(OUTR=${CURL(http://127.0.0.1:${API_PORT}/api/voice-local/outgoing/ended,secret=${LOCAL_VOICE_SECRET}&uuid=${OUTUUID}&reason=NOAUDIO)})
+ same => n,Set(OUTR=${CURL(http://${API_HOST}:${API_PORT}/api/voice-local/outgoing/ended,secret=${LOCAL_VOICE_SECRET}&uuid=${OUTUUID}&reason=NOAUDIO)})
  same => n,Hangup()
 
 ; Nothing is accepted FROM ElevenLabs on this bridge. Outgoing calls: [outgoing].
