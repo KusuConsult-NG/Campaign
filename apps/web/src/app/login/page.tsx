@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import { api } from '@/lib/api';
-import { Sparkles, Eye, EyeOff, ShieldCheck, Landmark } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, Radio } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -94,57 +94,50 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50 dark:bg-slate-900">
-      {/* Left Column: Branding */}
-      <div className="hidden lg:flex w-1/2 flex-col justify-between p-12 relative overflow-hidden bg-gradient-to-br from-surface-card via-surface-border to-surface-card">
-        <div className="absolute inset-0 bg-gradient-to-tr from-brand-500/20 via-transparent to-brand-600/20 opacity-40"></div>
-        
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #3b6102, #4d7d02)' }}>
-            {/* A neutral mark. This was a medical cross, which is a claim
-                about what the agency does — wrong for a lands registry or a
-                revenue board, and the same reason the sidebar dropped it. */}
-            <Landmark className="w-7 h-7 text-white" />
+    <div className="flex h-screen w-full overflow-hidden bg-[#f6f5f1] dark:bg-surface-canvas">
+      {/* Left Column: Campaign Operations Identity */}
+      <div className="hidden lg:flex w-1/2 flex-col justify-between p-12 bg-brand-900 text-white border-r border-brand-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-brand-600 text-white">
+            <Radio className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="font-bold text-2xl text-white">
-              Customer Care Platform
+            <h1 className="font-semibold text-lg tracking-tight text-white">
+              Campaign Operations
             </h1>
-            <p className="text-xs font-semibold text-brand-400">
-              Campaign Outreach
+            <p className="text-xs font-medium text-brand-300">
+              Voice Outreach &amp; Field Desk
             </p>
           </div>
         </div>
-        
-        <div className="relative z-10">
-          <h2 className="text-4xl font-bold text-white mb-6 leading-tight">
-            State Customer Care <br/><span className="text-brand-400">&amp; Citizen Services Portal</span>
+
+        <div className="max-w-md space-y-5">
+          <h2 className="text-4xl font-semibold tracking-tight text-white leading-[1.12]">
+            Direct citizen outreach across every ward and language.
           </h2>
-          <p className="text-slate-300 text-base max-w-md">
-            One place for citizens to reach any ministry, department or agency of the State — on WhatsApp, by phone, in the language they speak.
+          <p className="text-brand-100/80 text-base leading-relaxed">
+            Manage outbound call lists, verified campaign briefings, call review transcripts, and follow-up callbacks in English, Hausa, Yoruba, Igbo, and Pidgin.
           </p>
 
-          <div className="mt-8 p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20 max-w-md">
-            <div className="flex items-center gap-2 text-brand-400 text-sm font-semibold mb-1">
-              <ShieldCheck className="w-4 h-4" /> Official Government Service
-            </div>
-            <p className="text-xs text-slate-300">
-              Authorized desk officer and admin access for helpline operations, citizen records, case handling, and inquiries.
+          <div className="pt-4 border-t border-brand-800 flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-brand-300 mt-0.5 shrink-0" />
+            <p className="text-xs text-brand-100/75 leading-relaxed">
+              Authorized campaign desk access only. Quiet hours (WAT), instant opt-out, and full call disclosure are enforced on every line.
             </p>
           </div>
         </div>
-        
-        <div className="relative z-10 text-sm text-slate-400">
-          © 2026 Campaign Outreach. All rights reserved.
+
+        <div className="text-xs text-brand-200/60">
+          © 2026 Campaign Operations
         </div>
       </div>
-      
+
       {/* Right Column: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center lg:text-left">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">Welcome Back</h2>
-            <p className="text-slate-600 dark:text-slate-400">Sign in to your account</p>
+            <h2 className="text-2xl font-semibold tracking-tight text-[#111816] dark:text-white mb-1.5">Sign in</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Enter your campaign desk credentials to continue</p>
           </div>
 
           {error && (

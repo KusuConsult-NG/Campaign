@@ -51,6 +51,7 @@ export const SCREENS: Record<string, { view: Role[]; write: Role[]; label: strin
   '/knowledge':           { view: ALL,    write: ADMINS, label: 'Knowledge & FAQs' },
   '/workflows':           { view: ADMINS, write: ADMINS, label: 'Automation Workflows' },
   '/broadcasts':          { view: ADMINS, write: ADMINS, label: 'WhatsApp Broadcasts' },
+  '/outreach':            { view: ADMINS, write: ADMINS, label: 'Outbound Calls' },
   '/telephony':           { view: ALL,    write: DESK,   label: 'Telephone Service' },
   '/scheduling':          { view: ALL,    write: DESK,   label: 'Appointments' },
   '/callbacks':           { view: ALL,    write: DESK,   label: 'Callback Queue' },

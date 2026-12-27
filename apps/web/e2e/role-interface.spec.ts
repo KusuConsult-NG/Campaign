@@ -89,12 +89,16 @@ async function openAs(page: Page, member: Member, path = '/') {
   await page.waitForLoadState('networkidle');
 }
 
-const ADMIN_ONLY = ['Automation Workflows', 'WhatsApp Broadcasts', 'Agent Provisioning'];
+const ADMIN_ONLY = ['Workflows', 'WhatsApp Broadcasts', 'Voice Setup'];
 
 test('an administrator still sees the whole dashboard', async ({ page }) => {
   await openAs(page, await seedMember('ADMIN'));
   const nav = page.locator('nav');
-  for (const label of [...ADMIN_ONLY, 'Appointments', 'Callback Queue', 'Citizens & Contacts']) {
+  await expect(nav.getByText('Callbacks', { exact: false }).first()).toBeVisible({ timeout: 15000 });
+  await expect(nav.getByText('Contacts', { exact: false }).first()).toBeVisible();
+  // Expand secondary tools disclosure to verify admin-only tools are offered.
+  await nav.locator('summary', { hasText: 'More Tools' }).click();
+  for (const label of [...ADMIN_ONLY, 'Appointments']) {
     await expect(nav.getByText(label, { exact: false }).first()).toBeVisible({ timeout: 15000 });
   }
 });
@@ -104,7 +108,8 @@ test('a front-desk officer is not offered the agency administration screens', as
   const nav = page.locator('nav');
 
   // Their own work is there.
-  await expect(nav.getByText('Callback Queue', { exact: false }).first()).toBeVisible({ timeout: 15000 });
+  await expect(nav.getByText('Callbacks', { exact: false }).first()).toBeVisible({ timeout: 15000 });
+  await nav.locator('summary', { hasText: 'More Tools' }).click();
   await expect(nav.getByText('Appointments', { exact: false }).first()).toBeVisible();
 
   // The administration surface is not.
