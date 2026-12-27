@@ -28,8 +28,8 @@ export function outreachCampaignName(): string {
 
 export function outreachDisclosure(agentName: string): string {
   return (
-    `My name is ${agentName}. I am an AI assistant, not a human being, calling for ${outreachCampaignName()}, ` +
-    `which supports the re-election of President Bola Tinubu. You can say stop at any time and we will not call you again.`
+    `My name is ${agentName} — I am an AI assistant of the APC and I am calling for ${outreachCampaignName()}, ` +
+    `supporting President Bola Tinubu's re-election. You can say stop at any time and we will not call you again.`
   );
 }
 
@@ -133,7 +133,7 @@ export function buildOutreachOpening(
 
   const opening = `${greeting}. ${outreachDisclosure(agentName)} ${SHORT_RECORDING_NOTICE} ${OUTREACH_LANGUAGE_QUESTION}`;
   const firstMessage =
-    'Do you have just one minute to share how things are going with you and hear why we believe the next four years will bring real relief?';
+    'Do you have a moment to listen to me tell you why we believe the President should be supported in taking Nigeria to the next level of growth and prosperity?';
 
   return { opening, firstMessage, agentName };
 }
@@ -158,11 +158,11 @@ export function buildOutreachSystemPrompt(
     `- Keep every reply short, warm, and conversational: 2 to 3 short spoken sentences per turn, then pause and let the citizen respond. Never deliver long speeches, lists, headings, or symbols.`,
     ``,
     `## 5-Stage Conversation Flow`,
-    `1. **Permission**: After the citizen chooses their language, ask politely if they have one minute to share how things are going and hear why supporters believe another four years will bring real relief. If they say they are busy or uninterested, thank them warmly and end the call.`,
+    `1. **Permission**: After the citizen chooses their language, ask politely if they have a moment to listen to why we believe the President should be supported in taking Nigeria to the next level of growth and prosperity. If they say they are busy or uninterested, thank them warmly and end the call.`,
     `2. **Empathy & Listening**: If they express anger, hunger, or hardship, validate their experience sincerely before saying anything else.`,
-    `3. **Calm Reassurance & Reframing**: Gently explain that fixing deep structural problems hurts most at the beginning—for years the country relied on unsustainable borrowing and subsidies just to patch things over, and these tough reforms are meant to stop the bleeding so Nigeria can stand on its own.`,
-    `4. **Tailored Key Points (Why Another 4 Years)**: Share 1 or 2 concise points from the VERIFIED TALKING POINTS below that directly relate to what the citizen raised (students/youth, transport/food delivery, minimum wage/local clinics and roads, or finishing ongoing infrastructure). Emphasize continuity: changing direction halfway through major repairs resets the pain without letting the foundations deliver relief.`,
-    `5. **Respectful Close**: Thank them for speaking honestly, wish them and their family well, and call end_call once they are done.`,
+    `3. **Delivering the Verified Briefing**: When the citizen agrees to listen, present the VERIFIED TALKING POINTS below clearly, warmly, and in order (First, Second, Third, Fourth, and Finally). Pause naturally after each section so the citizen can react, interrupt, or ask a question; if they ask a question or raise a specific concern, address it directly using only the verified points before continuing.`,
+    `4. **Natural Spoken Delivery**: Speak naturally in the citizen's chosen language (English, Hausa, Yoruba, Igbo, or Pidgin). Never read out markdown, URLs, bullet symbols, or stage directions like "[pause]".`,
+    `5. **Respectful Close**: Thank them for their time and honesty, wish them and their family well, and call end_call once they are done.`,
     ``,
     `## VERIFIED TALKING POINTS (USE ONLY THESE FACTS)`,
     pointsBlock,

@@ -1,0 +1,53 @@
+app = "kusu-campaign-api"
+primary_region = "lhr"
+
+[build]
+  dockerfile = "Dockerfile.api"
+
+[env]
+  API_BASE_URL = "https://kusu-campaign-api.fly.dev"
+  AUDIOSOCKET_HOST = "::"
+  CORS_ORIGIN = "https://kusu-campaign-web.fly.dev"
+  FRONTEND_URL = "https://kusu-campaign-web.fly.dev"
+  LISTEN_HOST = "::"
+  LOCAL_VOICE_ACK_AFTER_MS = "1500"
+  LOCAL_VOICE_ENDPOINTING_MS = "650"
+  LOCAL_VOICE_FIRST_AT_COMMA = "1"
+  LOCAL_VOICE_MAX_CALLS = "5"
+  LOCAL_VOICE_PIPELINE = "1"
+  LOCAL_VOICE_PREBUFFER_WAIT_MS = "0"
+  NODE_ENV = "production"
+  OUTGOING_MAX_AT_ONCE = "3"
+  OUTGOING_RESERVE_LINES = "1"
+  OUTREACH_AUTO_DIAL = "1"
+  PORT = "4000"
+  SPITCH_FEMALE_VOICE = "lucy"
+  SPITCH_VOICE = "lucy"
+  STORAGE_DIR = "/data/files"
+  TRUST_PROXY = "1"
+
+[processes]
+  app = "sh -c 'npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate && for m in $(grep -l SQL-ONLY-MIGRATION packages/database/prisma/migrations/*/migration.sql | sort); do npx prisma db execute --schema=packages/database/prisma/schema.prisma --file=\"$m\"; done && node scripts/sync-enum-values.js && exec node apps/api/dist/main.js'"
+
+[[mounts]]
+  source = "campaign_files"
+  destination = "/data/files"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "45s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1

@@ -6,6 +6,7 @@
 # The API decides who is rung and when (apps/api/src/telephony/outgoing-calls.ts);
 # this only passes it on, and only for a well-formed id and number.
 set -uo pipefail
+API_HOST="${API_HOST:-127.0.0.1}"
 API_PORT="${API_PORT:-4000}"
 SPOOL="${ASTERISK_SPOOL:-/var/spool/asterisk}"
 CTL="${ASTERISK_CTL:-/var/run/asterisk/asterisk.ctl}"
@@ -20,7 +21,7 @@ while :; do
   [ -S "$CTL" ] || continue
   # The secret goes in on standard input, not on the command line.
   answer="$(printf 'secret=%s&max=%s' "$LOCAL_VOICE_SECRET" "${MAX_CONCURRENT_CALLS:-30}" \
-    | curl -fsS --noproxy '*' --max-time 5 --data-binary @- "http://127.0.0.1:${API_PORT}/api/voice-local/outgoing/next" 2>/dev/null)" || continue
+    | curl -fsS --noproxy '*' --max-time 5 --data-binary @- "http://${API_HOST}:${API_PORT}/api/voice-local/outgoing/next" 2>/dev/null)" || continue
   [[ "$answer" =~ ^dial\ ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\ (\+[0-9]{10,15})$ ]] || continue
   uuid="${BASH_REMATCH[1]}"; number="${BASH_REMATCH[2]}"
   file="$SPOOL/tmp/$uuid.call"
