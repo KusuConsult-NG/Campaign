@@ -221,7 +221,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="description" content="Multilingual outbound campaign outreach, contact lists, call review, and voice operations." />
       </head>
       <body className={`min-h-screen flex flex-col antialiased transition-colors duration-200 ${
-        theme === 'dark' ? 'bg-surface-canvas text-slate-100' : 'bg-[#f6f5f1] text-[#111816]'
+        theme === 'dark' ? 'bg-surface-canvas text-slate-100' : 'bg-[#faf9f6] text-[#111816]'
       }`}>
         <ToastProvider>
         {!mounted ? (
@@ -308,6 +308,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       link('/agent-provisioning', <Bot className="w-4 h-4" />, 'Voice Setup'),
                     ];
 
+                    const primaryHasLinks = [
+                      '/', '/outreach', '/crm', '/knowledge',
+                      '/call-review', '/callbacks', '/telephony', '/analytics',
+                      '/settings', '/system-health',
+                    ].some((href) => canView(href, role));
+
                     return (
                       <>
                         {section('Campaign', [
@@ -337,13 +343,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         ])}
 
                         {secondaryLinks.some(Boolean) && (
-                          <details className="mt-4 pt-3 border-t border-[#e2dfd7] dark:border-surface-border group">
-                            <summary className="flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 cursor-pointer list-none hover:text-slate-800 dark:hover:text-slate-200 select-none">
-                              <span>More Tools</span>
-                              <ChevronDown className="w-3.5 h-3.5 transition-transform group-open:rotate-180" />
-                            </summary>
-                            <div className="mt-1 space-y-0.5">{secondaryLinks}</div>
-                          </details>
+                          primaryHasLinks ? (
+                            <details className="mt-4 pt-3 border-t border-[#e2dfd7] dark:border-surface-border group">
+                              <summary className="flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 cursor-pointer list-none hover:text-slate-900 dark:hover:text-slate-200 select-none">
+                                <span>More Tools</span>
+                                <ChevronDown className="w-3.5 h-3.5 transition-transform group-open:rotate-180" />
+                              </summary>
+                              <div className="mt-1 space-y-0.5">{secondaryLinks}</div>
+                            </details>
+                          ) : (
+                            <div className="space-y-0.5">{secondaryLinks}</div>
+                          )
                         )}
                       </>
                     );
@@ -351,14 +361,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </nav>
 
                 {/* User footer */}
-                <div className={`px-4 py-3.5 border-t ${theme === 'dark' ? 'border-surface-border bg-surface-canvas/60' : 'border-[#e2dfd7] bg-[#f6f5f1]/70'}`}>
+                <div className={`px-4 py-3.5 border-t ${theme === 'dark' ? 'border-surface-border bg-surface-canvas/60' : 'border-[#e2dfd7] bg-[#faf9f6]'}`}>
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-brand-600 text-white font-semibold flex items-center justify-center text-xs flex-shrink-0">
                       {initials}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className={`text-xs font-semibold truncate ${theme === 'dark' ? 'text-slate-100' : 'text-[#111816]'}`}>{user?.fullName || 'Administrator'}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email || ''}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{user?.email || ''}</p>
                     </div>
                     <button
                       onClick={handleLogout}

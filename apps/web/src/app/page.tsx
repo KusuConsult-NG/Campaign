@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, apiFetch } from '@/lib/api';
 import { lagosTime, lagosToday } from '@/lib/lagos-time';
+import { greetingName } from '@/lib/greeting-name';
 import {
   PhoneOutgoing,
   BookOpen,
@@ -79,6 +80,7 @@ export default function CampaignOverviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [orgName, setOrgName] = useState('Campaign Operations');
+  const [firstName, setFirstName] = useState('');
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
   const [bridge, setBridge] = useState<BridgeInfo | null>(null);
   const [quiet, setQuiet] = useState<QuietInfo | null>(null);
@@ -107,13 +109,15 @@ export default function CampaignOverviewPage() {
 
       if (orgRes.status === 'fulfilled' && orgRes.value?.name) {
         setOrgName(orgRes.value.name);
-      } else {
-        try {
-          const u = JSON.parse(localStorage.getItem('ace_user') || 'null');
-          if (u?.organizationName) setOrgName(u.organizationName);
-        } catch {
-          // ignore malformed session
+      }
+      try {
+        const u = JSON.parse(localStorage.getItem('ace_user') || 'null');
+        if (u?.organizationName && !(orgRes.status === 'fulfilled' && orgRes.value?.name)) {
+          setOrgName(u.organizationName);
         }
+        if (u?.fullName) setFirstName(greetingName(String(u.fullName)));
+      } catch {
+        // ignore malformed session
       }
 
       if (defaultsRes.status === 'fulfilled' && defaultsRes.value) {
@@ -185,7 +189,7 @@ export default function CampaignOverviewPage() {
             {orgName}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            {today} · Multilingual voice outreach across English, Hausa, Yoruba, Igbo, and Pidgin
+            {firstName ? `Welcome back, ${firstName} · ` : ''}{today} · Multilingual voice outreach across English, Hausa, Yoruba, Igbo, and Pidgin
           </p>
         </div>
 
@@ -230,7 +234,7 @@ export default function CampaignOverviewPage() {
       <section aria-label="Voice line and compliance status" className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card-base p-4 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               SIP Voice Bridge
             </span>
             <Radio className="w-4 h-4 text-brand-700 dark:text-brand-300" />
@@ -256,7 +260,7 @@ export default function CampaignOverviewPage() {
 
         <div className="card-base p-4 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Calling Window (WAT)
             </span>
             <Clock className="w-4 h-4 text-brand-700 dark:text-brand-300" />
@@ -280,7 +284,7 @@ export default function CampaignOverviewPage() {
 
         <div className="card-base p-4 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Do-Not-Call &amp; Reach
             </span>
             <ShieldCheck className="w-4 h-4 text-brand-700 dark:text-brand-300" />
@@ -290,7 +294,7 @@ export default function CampaignOverviewPage() {
               <span className="text-lg font-semibold text-[#111816] dark:text-white">
                 {totalNumbers.toLocaleString()} queued
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-slate-600 dark:text-slate-400">
                 · {dncCount === null ? '—' : `${dncCount.toLocaleString()} on DNC`}
               </span>
             </div>
@@ -326,7 +330,7 @@ export default function CampaignOverviewPage() {
             <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
               No outreach campaigns created yet.
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Create a campaign and upload your verified number list on the Outbound Calls page.
             </p>
             <Link
@@ -341,7 +345,7 @@ export default function CampaignOverviewPage() {
           <div className="table-responsive">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#e2dfd7] dark:border-surface-border text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-[#f6f5f1]/60 dark:bg-surface-raised/40">
+                <tr className="border-b border-[#e2dfd7] dark:border-surface-border text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-[#f6f5f1]/60 dark:bg-surface-raised/40">
                   <th className="py-3 px-5">Campaign</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Numbers</th>
@@ -409,26 +413,22 @@ export default function CampaignOverviewPage() {
             {calls.length === 0 ? (
               <div className="p-8 text-center">
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-300">No calls recorded yet</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                   Once you place a test call or start a campaign, call logs and recordings will appear here.
                 </p>
               </div>
             ) : (
               calls.slice(0, 6).map((c) => {
                 const dur = c.durationSeconds ?? 0;
-                const numLabel =
-                  c.direction === 'OUTBOUND'
-                    ? c.toNumber || 'Unknown number'
-                    : c.fromNumber || 'Withheld number';
+                const callLine = `${c.direction === 'OUTBOUND' ? `To ${c.toNumber || 'an unknown number'}` : `From ${c.fromNumber || 'a withheld number'}`} · ${Math.floor(dur / 60)}m ${dur % 60}s`;
                 return (
                   <div key={c.id} className="px-5 py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-[#111816] dark:text-white tabular-nums truncate">
-                        {numLabel}
+                        {callLine}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                        {c.direction === 'OUTBOUND' ? 'Outbound' : 'Inbound'} · {Math.floor(dur / 60)}m {dur % 60}s ·{' '}
-                        {c.startedAt ? lagosTime(c.startedAt) : '—'}
+                      <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                        {c.direction === 'OUTBOUND' ? 'Outbound' : 'Inbound'} · {c.startedAt ? lagosTime(c.startedAt) : '—'}
                       </p>
                     </div>
                     <span className={c.status === 'COMPLETED' ? 'badge-green' : 'badge-gray'}>
@@ -449,7 +449,7 @@ export default function CampaignOverviewPage() {
                 <h2 className="text-base font-semibold text-[#111816] dark:text-white">
                   Verified Knowledge Base
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                   {docs.length} {docs.length === 1 ? 'document' : 'documents'} · {totalChunks.toLocaleString()} indexed passages
                 </p>
               </div>
@@ -463,7 +463,7 @@ export default function CampaignOverviewPage() {
             </div>
             <div className="divide-y divide-[#e2dfd7] dark:divide-surface-border">
               {docs.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                <div className="p-6 text-center text-xs text-slate-600 dark:text-slate-400">
                   No documents indexed yet. Upload verified policy documents on the Knowledge Base page.
                 </div>
               ) : (
@@ -475,7 +475,7 @@ export default function CampaignOverviewPage() {
                         {d.title}
                       </span>
                     </div>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                    <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums shrink-0">
                       {d.chunkCount ?? 0} chunks
                     </span>
                   </div>
@@ -492,7 +492,7 @@ export default function CampaignOverviewPage() {
               <ClipboardCheck className="w-4 h-4 text-brand-700 dark:text-brand-300 shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#111816] dark:text-white">Call Review</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Listen &amp; audit transcripts</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">Listen &amp; audit transcripts</p>
               </div>
             </Link>
             <Link
@@ -502,7 +502,7 @@ export default function CampaignOverviewPage() {
               <PhoneCall className="w-4 h-4 text-brand-700 dark:text-brand-300 shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#111816] dark:text-white">Callbacks</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Scheduled follow-ups</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">Scheduled follow-ups</p>
               </div>
             </Link>
             <Link
@@ -512,7 +512,7 @@ export default function CampaignOverviewPage() {
               <Users className="w-4 h-4 text-brand-700 dark:text-brand-300 shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#111816] dark:text-white">Contacts</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Citizen directory</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">Citizen directory</p>
               </div>
             </Link>
             <Link
@@ -522,7 +522,7 @@ export default function CampaignOverviewPage() {
               <Radio className="w-4 h-4 text-brand-700 dark:text-brand-300 shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#111816] dark:text-white">Phone Line</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">SIP trunk &amp; call logs</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 truncate">SIP trunk &amp; call logs</p>
               </div>
             </Link>
           </div>
