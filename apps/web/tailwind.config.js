@@ -17,27 +17,26 @@
 // failed AA at the exact moment the pointer was on it, and failed it worse
 // than at rest (4.18:1, itself under the 4.5 line).
 const brand = {
-  50: '#f5faea',
-  100: '#e7f4c9',
-  200: '#d0e999',
-  300: '#b0d95f',
-  400: '#8fc22c',
-  500: '#74ba03',
-  600: '#4d7d02',
-  700: '#3b6102',
-  800: '#2b4703',
-  900: '#1a2c02',
-  950: '#0d1708',
+  50: '#eef8f4',
+  100: '#d5efe5',
+  200: '#aee0cd',
+  300: '#6ee7b7',
+  400: '#34d399',
+  500: '#10b981',
+  600: '#0b6e4f',
+  700: '#08543c',
+  800: '#06402e',
+  900: '#052e21',
+  950: '#031c14',
 };
 
-// The green-tinted dark surfaces, which were six near-identical hexes spread
-// across the pages that use them.
+// Deep neutral-emerald obsidian surfaces for dark mode.
 const surface = {
-  canvas: '#070d04',
-  card: '#0d1708',
-  raised: '#14240c',
-  border: '#1c3310',
-  muted: '#284717',
+  canvas: '#0b0f0e',
+  card: '#111716',
+  raised: '#17201e',
+  border: '#232f2c',
+  muted: '#2f3e3a',
 };
 
 module.exports = {

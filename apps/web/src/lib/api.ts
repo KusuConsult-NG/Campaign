@@ -166,10 +166,11 @@ const withCurrentToken = (init: RequestInit): RequestInit => {
 let signedOut = false;
 
 export const apiFetch = async (input: string, init: RequestInit = {}): Promise<Response> => {
+  const url = input.startsWith('/api/') ? `${API_URL}${input}` : input;
   let sentWith: string | null = null;
   const send = () => {
     if (typeof window !== "undefined") sentWith = localStorage.getItem("ace_token");
-    return fetch(input, withCurrentToken(init));
+    return fetch(url, withCurrentToken(init));
   };
 
   let res = await send();
