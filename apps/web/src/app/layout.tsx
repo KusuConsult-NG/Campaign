@@ -222,7 +222,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`min-h-screen flex flex-col antialiased transition-colors duration-200 ${
         theme === 'dark' ? 'bg-surface-canvas text-slate-100' : 'bg-[#faf9f6] text-[#111816]'
-      }`}>
+      }`} style={{ fontFamily: "'Inter', sans-serif" }}>
         <ToastProvider>
         {!mounted ? (
           <div className="flex min-h-screen items-center justify-center">
@@ -343,7 +343,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         ])}
 
                         {secondaryLinks.some(Boolean) && (
-                          primaryHasLinks ? (
+                          !isLiaisonSession() && primaryHasLinks ? (
                             <details className="mt-4 pt-3 border-t border-[#e2dfd7] dark:border-surface-border group">
                               <summary className="flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 cursor-pointer list-none hover:text-slate-900 dark:hover:text-slate-200 select-none">
                                 <span>More Tools</span>
